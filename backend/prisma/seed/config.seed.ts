@@ -66,6 +66,11 @@ export const configVariables = {
       defaultValue: "false",
       secret: false,
     },
+    prefillGeneratedPassword: {
+      type: "boolean",
+      defaultValue: "false",
+      secret: false,
+    },
     customPasswordPolicy: {
       type: "boolean",
       defaultValue: "false",
@@ -108,6 +113,16 @@ export const configVariables = {
     },
   },
   appearance: {
+    enableGalleryViewToggle: {
+      type: "boolean",
+      defaultValue: "false",
+      secret: false,
+    },
+    uploadProgressStyle: {
+      type: "string",
+      defaultValue: "circle",
+      secret: false,
+    },
     themePrimaryColor: {
       type: "string",
       defaultValue: "victoria",
@@ -131,11 +146,6 @@ export const configVariables = {
     customCss: {
       type: "text",
       defaultValue: "",
-      secret: false,
-    },
-    uploadProgressStyle: {
-      type: "string",
-      defaultValue: "circle",
       secret: false,
     },
   },

@@ -1,4 +1,5 @@
 import Config from "../types/config.type";
+import { PasswordGeneratorConfig } from "../types/password.type";
 
 export function getDefaultConfig(): Config[] {
   return [
@@ -25,6 +26,12 @@ export function getDefaultConfig(): Config[] {
       value: "en-US",
       defaultValue: "en-US",
       type: "string",
+    },
+    {
+      key: "appearance.enableGalleryViewToggle",
+      value: "false",
+      defaultValue: "false",
+      type: "boolean",
     },
     {
       key: "share.enableUserRecipients",
@@ -71,4 +78,14 @@ export function getDefaultConfig(): Config[] {
       type: "string",
     },
   ];
+}
+
+export function getDefaultPasswordConfig(): PasswordGeneratorConfig {
+  return {
+    length: 8,
+    includeLowercase: true,
+    includeUppercase: true,
+    includeNumbers: true,
+    includeSymbols: true,
+  };
 }

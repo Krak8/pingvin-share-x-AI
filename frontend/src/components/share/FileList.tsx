@@ -13,14 +13,14 @@ import { FormattedMessage } from "react-intl";
 import useBaseUrl from "../../hooks/baseUrl.hook";
 import useTranslate from "../../hooks/useTranslate.hook";
 import shareService from "../../services/share.service";
+import { Skeleton } from "@mantine/core";
+import { Dispatch, ReactNode, SetStateAction } from "react";
+import { FormattedMessage } from "react-intl";
 import { FileMetaData } from "../../types/File.type";
 import { Share } from "../../types/share.type";
-import toast from "../../utils/toast.util";
 import SortableHeader, { TableSort } from "../core/SortIcon";
-import showFilePreviewModal from "./modals/showFilePreviewModal";
-import { HoverTip } from "../core/HoverTip";
-import api from "../../services/api.service";
-import FileTree, { ICON_SIZE } from "../core/FileTree";
+import FileTree from "../core/FileTree";
+import FileActions from "./FileActions";
 
 const getFilePath = (file: FileMetaData) => file.name;
 const getFileSize = (file: FileMetaData) => parseInt(file.size);
@@ -31,11 +31,17 @@ const FileList = ({
   share,
   isLoading,
   recipientId,
+  sort,
+  setSort,
+  headerExtra,
 }: {
   files?: FileMetaData[];
   share: Share;
   isLoading: boolean;
   recipientId?: string;
+  sort: TableSort;
+  setSort: Dispatch<SetStateAction<TableSort>>;
+  headerExtra?: ReactNode;
 }) => {
   const clipboard = useClipboard();
   const getBaseUrl = useBaseUrl();
@@ -93,6 +99,7 @@ const FileList = ({
       getSize={getFileSize}
       getKey={getFileKey}
       sort={sort}
+      headerExtra={headerExtra}
       loadingRows={isLoading ? skeletonRows : undefined}
       nameHeader={
         <SortableHeader sort={sort} setSort={setSort} property="name">
@@ -188,6 +195,7 @@ const FileList = ({
             </ActionIcon>
           </HoverTip>
         </Group>
+        <FileActions file={file} share={share} recipientId={recipientId} />
       )}
     />
   );

@@ -1,3 +1,39 @@
+## [2.3.0-beta.0](https://github.com/smp46/pingvin-share-x/compare/v2.2.0...v2.3.0-beta.0) (2026-12-06)
+
+### Features
+
+* add password generator & pre-fill ([#280](https://github.com/smp46/pingvin-share-x/issues/280)) ([48842ca](https://github.com/smp46/pingvin-share-x/commit/48842caff66e7c22ffe7fd956b81f985e03cbf72))
+* **pwa:** share files to the installed web app & customise install appearance([#252](https://github.com/smp46/pingvin-share-x/issues/252)) ([bf754fa](https://github.com/smp46/pingvin-share-x/commit/bf754fa2afb6b06891aa566db14892e1d4011885))
+
+### Bug Fixes
+
+* **file.service:** assert upload is unlocked before file removal ([20537bd](https://github.com/smp46/pingvin-share-x/commit/20537bd89ffe2ced189e0c01e89f6b9bd60efecc))
+* **guards:** dedicated revert share completion guard ([75fd977](https://github.com/smp46/pingvin-share-x/commit/75fd97718a29b2f5f99cde08713de4b6ae534e7e))
+* **middleware:** prevent non-admin users accessing /admin navigation ([#303](https://github.com/smp46/pingvin-share-x/issues/303)) ([8a7dd41](https://github.com/smp46/pingvin-share-x/commit/8a7dd41f3efc52b5b1f0ef6441194662b61e892e))
+* **s3:** always assert upload unlocked before uploading ([acc8a71](https://github.com/smp46/pingvin-share-x/commit/acc8a718c96548440366704a924b800c8543ab07))
+* **s3:** key files by ids instead of names ([8259720](https://github.com/smp46/pingvin-share-x/commit/825972051dd5356255dc049209d606bf131d9a8f))
+* **shares:** only reverse-share owned anon shares can be edited ([42c83c9](https://github.com/smp46/pingvin-share-x/commit/42c83c9f43916cddc247a75d0db8002cc503c689))
+
+## [2.2.1](https://github.com/smp46/pingvin-share-x/compare/v2.2.0...v2.2.1) (2026-12-06)
+
+### Bug Fixes
+
+* **middleware:** prevent non-admin users accessing /admin navigation ([#303](https://github.com/smp46/pingvin-share-x/issues/303)) ([04ce596](https://github.com/smp46/pingvin-share-x/commit/04ce596a0a386f78e2aab0775b3339cc78c96049))
+
+## [2.2.0](https://github.com/smp46/pingvin-share-x/compare/v2.1.0...v2.2.0) (2026-11-25)
+
+### Features
+
+* add files/folders directly from clipboard into upload files dropzone ([#222](https://github.com/smp46/pingvin-share-x/issues/222)) ([3e85397](https://github.com/smp46/pingvin-share-x/commit/3e853971f8d6c8fb363d1f9417e1592eb7e773c6))
+* **fileList:** collapsible folder trees ([#288](https://github.com/smp46/pingvin-share-x/issues/288)) ([27e80f6](https://github.com/smp46/pingvin-share-x/commit/27e80f6ad7731fd6044786b7bddb2d5229074ed9))
+* **frontend:** persist reverse share email notification preference in cookies ([#285](https://github.com/smp46/pingvin-share-x/issues/285)) ([452874c](https://github.com/smp46/pingvin-share-x/commit/452874ce7111c490042e29f531c307ec5a2d3574))
+
+### Bug Fixes
+
+* **ldap:** replace log strings with i18n translations ([a2df9db](https://github.com/smp46/pingvin-share-x/commit/a2df9dba9870cf5e4c18aea4cfc2f599220368b0))
+* **oidc:** correctly identify tls for redirect uri ([#269](https://github.com/smp46/pingvin-share-x/issues/269)) ([18414f1](https://github.com/smp46/pingvin-share-x/commit/18414f14759d6b00387852985d2cde8b28a6b322))
+* **oidc:** spec-compliant token validation ([#282](https://github.com/smp46/pingvin-share-x/issues/282)) ([61101a1](https://github.com/smp46/pingvin-share-x/commit/61101a1e2a942fded814f4d4d3e7a61535b86a45))
+
 ## [2.2.0-beta.0](https://github.com/smp46/pingvin-share-x/compare/v2.1.0...v2.2.0-beta.0) (2026-11-06)
 
 ### Features

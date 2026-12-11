@@ -41,7 +41,7 @@ export async function middleware(request: NextRequest) {
       "/imprint",
       "/privacy",
     ]),
-    admin: new Routes(["/admin/*"]),
+    admin: new Routes(["/admin", "/admin/*"]),
     account: new Routes(["/account*"]),
     disabled: new Routes([]),
   };
@@ -142,7 +142,10 @@ export async function middleware(request: NextRequest) {
       let { path } = rule;
 
       if (path == "/auth/signIn") {
-        path = path + "?redirect=" + encodeURIComponent(route);
+        path =
+          path +
+          "?redirect=" +
+          encodeURIComponent(route + request.nextUrl.search);
       }
       const response = NextResponse.redirect(new URL(path, request.url));
       response.headers.set("Vary", "x-nextjs-data");

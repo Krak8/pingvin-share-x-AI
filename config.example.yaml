@@ -26,6 +26,8 @@ security:
   allowUnauthenticatedShares: "false"
   #Allow administrators to access all shares, even if they are password protected, expired or deleted.
   allowAdminAccessAllShares: "false"
+  #Pre-fill a generated password for shares. If a custom password policy is configured then that will be used for generation.
+  prefillGeneratedPassword: "false"
   #Whether to enable customisation of the password policy. If disabled, the default password policy of an 8 character minimum is used.
   customPasswordPolicy: "false"
   #Minimum number of characters required for a password.
@@ -43,6 +45,10 @@ security:
   #How many API tokens a single user can have. Set to 0 for no limit.
   maxApiTokensPerUser: "10"
 appearance:
+  #Show a toggle on the share page that lets visitors switch between list and gallery view.
+  enableGalleryViewToggle: "false"
+  #Choose how upload progress is displayed in the file list.
+  uploadProgressStyle: circle
   #Primary color used for buttons, links, and accents. Choose custom to use a color picker override.
   themePrimaryColor: victoria
   #Hex color override used when theme primary color is set to custom.
@@ -53,8 +59,6 @@ appearance:
   themeColorScheme: system
   #Global CSS applied to the frontend. Use carefully, as invalid CSS may affect the UI.
   customCss: ""
-  #Choose how upload progress is displayed in the file list.
-  uploadProgressStyle: circle
 share:
   #Whether to allow email sharing with recipients. This can only be enabled if SMTP is activated.
   enableShareEmailRecipients: "false"

@@ -43,6 +43,7 @@ export class FileController {
   ) {
     return await this.fileService.createPreSignedUploadUrls(
       shareId,
+      body.id,
       body.name,
       body.totalChunks,
     );
@@ -76,6 +77,7 @@ export class FileController {
   async uploadAbort(
     @Body()
     body: {
+      id?: string;
       name: string;
       uploadId: string;
     },
@@ -83,6 +85,7 @@ export class FileController {
   ) {
     await this.fileService.abortPreSignedUpload(
       shareId,
+      body.id,
       body.name,
       body.uploadId,
     );
@@ -153,6 +156,90 @@ export class FileController {
       download === "true",
       getValidRecipientId(recipientId),
     );
+    const isDownload = download === "true";
+    const storageProvider = await this.fileService.getStorageProvider(shareId);
+
+    if (storageProvider === "S3") {
+      const url = await this.fileService.getPreSignedDownloadUrl(
+        shareId,
+        fileId,
+        isDownload,
+      );
+      const fileName = await this.fileService.getFileName(shareId, fileId);
+      if (isDownload) {
+        void this.fileService.notifyRecipientDownload(
+          shareId,
+          fileName,
+          getValidRecipientId(recipientId),
+        );
+      }
+      if (!isDownload) {
+        res.setHeader("Cache-Control", "no-store");
+      }
+      res.status(302).setHeader("Location", url);
+      return;
+    }
+
+    const file = await this.fileService.get(shareId, fileId, req.headers.range);
+
+    const totalSize = parseInt(file.metaData.size, 10);
+
+    if (file.isRangeNotSatisfiable) {
+      res.status(HttpStatus.REQUESTED_RANGE_NOT_SATISFIABLE);
+      res.set({
+        "Content-Range": `bytes */${totalSize}`,
+        "Accept-Ranges": "bytes",
+      });
+      return;
+    }
+
+    const mimeType =
+      mime?.lookup?.(file.metaData.name) || "application/octet-stream";
+
+    const isPassiveMedia =
+      mimeType.startsWith("video/") ||
+      mimeType.startsWith("audio/") ||
+      (mimeType.startsWith("image/") && mimeType !== "image/svg+xml") ||
+      mimeType === "text/plain";
+
+    const headers: Record<string, string | number> = {
+      "Content-Type": mimeType,
+      "Accept-Ranges": "bytes",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Disposition": contentDisposition(
+        file.metaData.name,
+        isDownload ? undefined : { type: "inline" },
+      ),
+    };
+
+    if (file.range) {
+      res.status(HttpStatus.PARTIAL_CONTENT);
+      headers["Content-Range"] =
+        `bytes ${file.range.start}-${file.range.end}/${totalSize}`;
+      headers["Content-Length"] = file.range.end - file.range.start + 1;
+    } else {
+      headers["Content-Length"] = totalSize;
+    }
+
+    if (!isPassiveMedia) {
+      headers["Content-Security-Policy"] = "sandbox";
+    }
+
+    if (!isDownload) {
+      headers["Cache-Control"] = "private, max-age=300";
+    }
+
+    res.set(headers);
+
+    if (isDownload && !file.range) {
+      void this.fileService.notifyRecipientDownload(
+        shareId,
+        file.metaData.name,
+        getValidRecipientId(recipientId),
+      );
+    }
+
+    return new StreamableFile(file.file);
   }
 
   @Delete(":fileId")
