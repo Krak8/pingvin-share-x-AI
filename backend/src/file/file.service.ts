@@ -18,6 +18,7 @@ import { LocalFileService } from "./local.service";
 import { S3FileService } from "./s3.service";
 import { ConfigService } from "src/config/config.service";
 import { Readable } from "stream";
+import { stat } from "fs/promises";
 import { PrismaService } from "../prisma/prisma.service";
 import { EmailService } from "src/email/email.service";
 import { I18nService } from "nestjs-i18n";
@@ -448,7 +449,18 @@ export class FileService {
       res.set("Cache-Control", "no-store");
     }
 
+    // Only advertise a Content-Length after the archive is completely written.
+    // Local storage exposes its archive path; S3 streams do not, so omit the
+    // length there and let the response stream normally.
+    const zipReady = await this.isZipReady(shareId);
     const zipStream = await this.getZip(shareId);
+    const zipPath = (zipStream as Readable & { path?: unknown }).path;
+    const length =
+      zipReady && typeof zipPath === "string"
+        ? await stat(zipPath)
+            .then((fileStat) => fileStat.size)
+            .catch(() => undefined)
+        : undefined;
 
     res.set({
       "Content-Type": "application/zip",
@@ -464,7 +476,7 @@ export class FileService {
       res.once("close", () => void this.removeShare(shareId));
     }
 
-    return new StreamableFile(zipStream);
+    return new StreamableFile(zipStream, { length });
   }
 
   /** Finds a file of a share by its name, used by the direct file URL */
