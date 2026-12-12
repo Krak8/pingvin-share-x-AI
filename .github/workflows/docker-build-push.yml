@@ -22,6 +22,7 @@ jobs:
         with:
           images: ghcr.io/krak8/pingvin-share-x-ai
           tags: |
+            type=sha,format=long,prefix=sha-
             type=semver,pattern={{version}},prefix=v
             type=semver,pattern={{major}}.{{minor}},prefix=v
             type=semver,pattern={{major}},prefix=v
