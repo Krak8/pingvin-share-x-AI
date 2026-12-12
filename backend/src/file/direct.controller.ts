@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Controller,
   Get,
   Param,
@@ -20,7 +21,8 @@ import { FileSecurityGuard } from "./guard/fileSecurity.guard";
  * Serves the raw file without any page or JavaScript in between, so the URL
  * can be used with curl/wget, embedded in Markdown or posted to Discord.
  * Media is shown inline by default, everything else is downloaded. Append
- * `?download=1` to force a download.
+ * `?download=1` to force a download. Raster images also support `?size=512`
+ * to stream a resized JPEG preview (64–2048 pixels, aspect ratio preserved).
  */
 @Controller("d")
 export class DirectController {
@@ -35,9 +37,10 @@ export class DirectController {
     @Param("shareId") shareId: string,
     @Query("download") download?: string,
     @Query("recipient") recipientId?: string,
+    @Query("size") size?: string,
   ) {
     const file = await this.fileService.findFileByName(shareId);
-    return this.serve(req, res, shareId, file, download, recipientId);
+    return this.serve(req, res, shareId, file, download, recipientId, size);
   }
 
   @Throttle({ default: { limit: 1200, ttl: 60 * 1000 } })
@@ -50,9 +53,10 @@ export class DirectController {
     @Param("fileName") fileName: string,
     @Query("download") download?: string,
     @Query("recipient") recipientId?: string,
+    @Query("size") size?: string,
   ) {
     const file = await this.fileService.findFileByName(shareId, fileName);
-    return this.serve(req, res, shareId, file, download, recipientId);
+    return this.serve(req, res, shareId, file, download, recipientId, size);
   }
 
   private async serve(
@@ -62,7 +66,29 @@ export class DirectController {
     file: { id: string; name: string },
     download: string | undefined,
     recipientId: string | undefined,
+    size: string | undefined,
   ) {
+    if (size !== undefined) {
+      const parsedSize = Number(size);
+      if (
+        !/^\d+$/.test(size) ||
+        !Number.isSafeInteger(parsedSize) ||
+        parsedSize < 64 ||
+        parsedSize > 2048
+      ) {
+        throw new BadRequestException(
+          "Image size must be an integer between 64 and 2048 pixels.",
+        );
+      }
+      return this.fileService.serveImageThumbnail(
+        req,
+        res,
+        shareId,
+        file.id,
+        parsedSize,
+      );
+    }
+
     const forceDownload = download === "1" || download === "true";
     const forceInline = download === "0" || download === "false";
 

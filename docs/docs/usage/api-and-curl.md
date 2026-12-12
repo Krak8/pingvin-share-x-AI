@@ -109,6 +109,7 @@ curl -OJ "$URL/api/d/aB3dE5gH"
 ```
 
 - Images, video, audio and plain text are shown **inline** in the browser, everything else is downloaded. Append `?download=1` to force a download (or `?download=0` for inline).
+- Raster image URLs also support `?size=512` to return a resized JPEG preview with the aspect ratio preserved. The supported range is 64–2048 pixels; without `size`, the original file is served unchanged.
 - `Range` requests are supported, so video and audio can seek and downloads can be resumed with `curl -C -`.
 - Responses carry an `ETag`, so repeated requests only transfer the file if it changed.
 - Expiration, view limits, passwords and recipient restrictions are enforced just like on the share page.

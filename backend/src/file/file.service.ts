@@ -18,11 +18,13 @@ import { LocalFileService } from "./local.service";
 import { S3FileService } from "./s3.service";
 import { ConfigService } from "src/config/config.service";
 import { Readable } from "stream";
-import { stat } from "fs/promises";
 import { PrismaService } from "../prisma/prisma.service";
 import { EmailService } from "src/email/email.service";
 import { I18nService } from "nestjs-i18n";
 import { WebhookService } from "src/webhook/webhook.service";
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const sharp = require("sharp");
 
 const UPDATED_AT_THROTTLE_MS = 5 * 60 * 1000;
 const DOWNLOAD_NOTIFICATION_COOLDOWN_MS = 15 * 60 * 1000;
@@ -435,6 +437,63 @@ export class FileService {
     return new StreamableFile(file.file);
   }
 
+  /**
+   * Streams a bounded JPEG thumbnail for image previews. The original file
+   * endpoint remains unchanged; this route is intended for social crawlers.
+   */
+  async serveImageThumbnail(
+    req: Request,
+    res: Response,
+    shareId: string,
+    fileId: string,
+    size: number,
+  ): Promise<StreamableFile | undefined> {
+    if (await this.isOneTimeShare(shareId)) {
+      throw new ForbiddenException(this.i18n.t("file.oneTimeNoPreview"));
+    }
+
+    const file = await this.get(shareId, fileId);
+    const mimeType = getMimeType(file.metaData.name);
+    if (!mimeType.startsWith("image/") || mimeType === "image/svg+xml") {
+      file.file?.destroy();
+      throw new BadRequestException(
+        "The size parameter is only supported for raster images.",
+      );
+    }
+
+    res.status(HttpStatus.OK).set({
+      "Content-Type": "image/jpeg",
+      "Content-Disposition": contentDisposition(
+        `${file.metaData.name.replace(/\.[^.]+$/, "")}-preview.jpg`,
+        { type: "inline" },
+      ),
+      "Cache-Control": "private, no-cache",
+      "X-Content-Type-Options": "nosniff",
+    });
+
+    if (req.method === "HEAD") {
+      file.file?.destroy();
+      return;
+    }
+
+    if (!file.file) {
+      throw new NotFoundException(this.i18n.t("file.notFound"));
+    }
+
+    const thumbnail = sharp()
+      .rotate()
+      .resize({
+        width: size,
+        height: size,
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .jpeg({ quality: 82, mozjpeg: true });
+    file.file.on("error", (error) => thumbnail.destroy(error));
+    file.file.pipe(thumbnail);
+    return new StreamableFile(thumbnail);
+  }
+
   async serveZip(
     req: Request,
     res: Response,
@@ -449,18 +508,7 @@ export class FileService {
       res.set("Cache-Control", "no-store");
     }
 
-    // Only advertise a Content-Length after the archive is completely written.
-    // Local storage exposes its archive path; S3 streams do not, so omit the
-    // length there and let the response stream normally.
-    const zipReady = await this.isZipReady(shareId);
     const zipStream = await this.getZip(shareId);
-    const zipPath = (zipStream as Readable & { path?: unknown }).path;
-    const length =
-      zipReady && typeof zipPath === "string"
-        ? await stat(zipPath)
-            .then((fileStat) => fileStat.size)
-            .catch(() => undefined)
-        : undefined;
 
     res.set({
       "Content-Type": "application/zip",
@@ -476,7 +524,7 @@ export class FileService {
       res.once("close", () => void this.removeShare(shareId));
     }
 
-    return new StreamableFile(zipStream, { length });
+    return new StreamableFile(zipStream);
   }
 
   /** Finds a file of a share by its name, used by the direct file URL */

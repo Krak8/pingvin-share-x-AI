@@ -758,21 +758,35 @@ export class ShareService {
       if (kind) {
         info.media = {
           kind,
-          mimeType,
+          // Social previews use a bounded JPEG derivative; the direct file
+          // URL without ?size= remains the original, full-resolution asset.
+          mimeType: kind === "image" ? "image/jpeg" : mimeType,
           fileName: file.name,
-          url: `${appUrl}/api/d/${share.id}/${encodeURIComponent(file.name)}`,
+          url: `${appUrl}/api/d/${share.id}/${encodeURIComponent(file.name)}${kind === "image" ? "?size=1200" : ""}`,
         };
 
         // Chat apps lay out the preview better when they know the size.
         // Only the image header is read, and only for local storage.
         if (kind === "image" && share.storageProvider === "LOCAL") {
           try {
-            const { width, height } = await sharp(
+            const metadata = await sharp(
               `${SHARE_DIRECTORY}/${share.id}/${file.id}`,
             ).metadata();
+            let width = metadata.width;
+            let height = metadata.height;
+            // Sharp auto-orients the generated thumbnail, so account for EXIF
+            // orientations that rotate the image by 90 degrees.
+            if (
+              metadata.orientation &&
+              metadata.orientation >= 5 &&
+              metadata.orientation <= 8
+            ) {
+              [width, height] = [height, width];
+            }
             if (width && height) {
-              info.media.width = width;
-              info.media.height = height;
+              const scale = Math.min(1, 1200 / Math.max(width, height));
+              info.media.width = Math.round(width * scale);
+              info.media.height = Math.round(height * scale);
             }
           } catch {
             // Not a readable image, the preview works without dimensions
