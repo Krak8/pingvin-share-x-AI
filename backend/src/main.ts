@@ -50,17 +50,25 @@ async function bootstrap() {
   // body parser may consume it, whatever Content-Type the client sends.
   const isUploadRequest = (req: Request) =>
     req.originalUrl.split("?")[0].startsWith("/api/upload");
-  const jsonParser = bodyParser.json();
+  const pasteTextParser = bodyParser.text({ type: ["text/plain", "application/octet-stream"], limit: "2mb" });
+  const jsonParser = bodyParser.json({ limit: "2mb" });
   const urlencodedParser = bodyParser.urlencoded({ extended: true });
   app.use((req: Request, res: Response, next: NextFunction) =>
     isUploadRequest(req) ? next() : jsonParser(req, res, next),
   );
   app.use((req: Request, res: Response, next: NextFunction) =>
-    isUploadRequest(req) ? next() : urlencodedParser(req, res, next),
+    req.originalUrl.split("?")[0].startsWith("/api/pastes")
+      ? pasteTextParser(req, res, next)
+      : next(),
+  );
+  app.use((req: Request, res: Response, next: NextFunction) =>
+    isUploadRequest(req) || req.originalUrl.split("?")[0].startsWith("/api/pastes")
+      ? next()
+      : urlencodedParser(req, res, next),
   );
 
   app.use((req: Request, res: Response, next: NextFunction) => {
-    if (isUploadRequest(req)) return next();
+    if (isUploadRequest(req) || req.originalUrl.split("?")[0].startsWith("/api/pastes")) return next();
     const chunkSize = config.get("share.chunkSize");
     bodyParser.raw({
       type: "application/octet-stream",

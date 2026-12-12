@@ -1,3 +1,9 @@
+## Unreleased
+
+### Features
+
+* add Pastebin-style text and log sharing with curl uploads, browser uploads, syntax-colored rendering, raw text URLs, and 30-day expiry
+
 ## [2.3.0-beta.0](https://github.com/smp46/pingvin-share-x/compare/v2.2.0...v2.3.0-beta.0) (2026-12-06)
 
 ### Features

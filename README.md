@@ -145,3 +145,8 @@ You're all set!
 #### Testing
 
 At the moment we only have system tests for the backend. To run these tests, run `npm run test:system` in the backend folder.
+
+
+## Paste sharing
+
+Upload logs and text snippets through the web interface at `/paste`, or use the API from a terminal. The rendered page includes a syntax-colored code view and a raw text endpoint. Pastes are limited to 2 MiB and expire after 30 days. See [Paste sharing documentation](docs/pastes.md) for curl examples.

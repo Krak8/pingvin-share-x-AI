@@ -223,3 +223,13 @@ model AdminNoticeDismissal {
   dismissedByUser     User?    @relation(fields: [dismissedByUserId], references: [id], onDelete: SetNull)
 }
 
+
+
+model Paste {
+  id        String   @id
+  title     String?
+  content   String
+  language  String   @default("text")
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}

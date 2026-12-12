@@ -165,6 +165,7 @@ const Header = () => {
   }, [close, router.pathname]);
 
   const authenticatedLinks: NavLink[] = [
+    { link: "/paste", label: "Paste" },
     ...(user?.allowShare !== false
       ? [
           {
@@ -183,6 +184,8 @@ const Header = () => {
   ];
 
   let unauthenticatedLinks: NavLink[] = [];
+
+  unauthenticatedLinks.push({ link: "/paste", label: "Paste" });
 
   if (!shouldHideAuthButtons) {
     unauthenticatedLinks.push({
@@ -213,6 +216,7 @@ const Header = () => {
 
   const mobileRootLinks: NavLink[] = user
     ? [
+        { link: "/paste", label: "Paste" },
         ...(user.allowShare !== false
           ? [
               {

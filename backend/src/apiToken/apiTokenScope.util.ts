@@ -16,6 +16,15 @@ export function getRequiredScope(
   const path = originalUrl.split("?")[0].replace(/\/+$/, "");
   const isRead = m === "GET" || m === "HEAD";
 
+  // Paste uploads and paste reads
+  if (path === "/api/pastes") {
+    if (m === "POST") return "upload";
+    return isRead ? "read" : null;
+  }
+  if (path.startsWith("/api/pastes/")) {
+    return isRead ? "read" : null;
+  }
+
   // curl friendly upload endpoints
   if (path === "/api/upload" || path.startsWith("/api/upload/")) {
     return m === "POST" || m === "PUT" ? "upload" : null;
