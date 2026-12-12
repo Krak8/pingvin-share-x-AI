@@ -308,12 +308,6 @@ const Share = ({
         </Alert>
       )}
 
-      <FileList
-        files={share?.files}
-        share={share!}
-        isLoading={!share}
-        recipientId={recipientId}
-      />
       {viewMode === "gallery" ? (
         <FileGallery
           files={share?.files}
