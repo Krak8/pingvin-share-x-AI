@@ -1,3 +1,4 @@
+
 import {
   Body,
   Controller,
@@ -12,7 +13,6 @@ import {
 } from "@nestjs/common";
 import { SkipThrottle, Throttle } from "@nestjs/throttler";
 import { Request, Response } from "express";
-import { stat } from "fs/promises";
 import { CreateShareGuard } from "src/share/guard/createShare.guard";
 import { StrictShareOwnerGuard } from "src/share/guard/strictShareOwner.guard";
 import { IdValidation } from "src/share/guard/shareIdValidation.guard";
@@ -125,32 +125,12 @@ export class FileController {
     @Param("shareId") shareId: string,
     @Query("recipient") recipientId?: string,
   ) {
-    // Only trust the file size once the archive has been fully written,
-    // otherwise a partial size could be sent while the zip is still building.
-    const zipReady = await this.fileService.isZipReady(shareId);
-    const zipStream = await this.fileService.getZip(shareId);
-
-    // Local storage serves a pre-built archive.zip, so its size is known.
-    // Sending it lets browsers show download progress.
-    const zipPath = (zipStream as { path?: unknown }).path;
-    const length =
-      zipReady && typeof zipPath === "string"
-        ? await stat(zipPath)
-            .then((s) => s.size)
-            .catch(() => undefined)
-        : undefined;
-
-    res.set({
-      "Content-Type": "application/zip",
-      "Content-Disposition": contentDisposition(`${shareId}.zip`),
-    });
-
-    void this.fileService.notifyRecipientDownload(
+    return this.fileService.serveZip(
+      req,
+      res,
       shareId,
       getValidRecipientId(recipientId),
     );
-
-    return new StreamableFile(zipStream, { length });
   }
 
   @Throttle({
@@ -177,7 +157,6 @@ export class FileController {
       download === "true",
       getValidRecipientId(recipientId),
     );
-
   }
 
   @Delete(":fileId")
