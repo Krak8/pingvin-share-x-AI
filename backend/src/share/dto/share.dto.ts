@@ -24,6 +24,21 @@ export class ShareDTO {
   description: string;
 
   @Expose()
+  embedTitle: string | null;
+
+  @Expose()
+  embedDescription: string | null;
+
+  @Expose()
+  embedImage: string | null;
+
+  @Expose()
+  embedSharedBy: string | null;
+
+  @Expose()
+  embedFooterNote: string | null;
+
+  @Expose()
   hasPassword: boolean;
 
   @Expose()
