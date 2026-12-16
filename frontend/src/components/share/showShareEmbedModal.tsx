@@ -11,16 +11,17 @@ export default function showShareEmbedModal(
   share: MyShare,
   onUpdated?: (share: MyShare) => void,
 ) {
-  const modalId = modals.openModal({
+  let modalId = "";
+  const closeModal = () => modals.closeModal(modalId);
+  modalId = modals.openModal({
     title: "Edit link embed",
     size: "lg",
-    children: <EditShareEmbed share={share} modals={modals} modalId="" onUpdated={onUpdated} />,
+    children: <EditShareEmbed share={share} onClose={closeModal} onUpdated={onUpdated} />,
   });
-  modals.updateModal({ modalId, children: <EditShareEmbed share={share} modals={modals} modalId={modalId} onUpdated={onUpdated} /> });
   return modalId;
 }
 
-function EditShareEmbed({ share, modals, modalId, onUpdated }: { share: MyShare; modals: ModalsContextProps; modalId: string; onUpdated?: (share: MyShare) => void }) {
+function EditShareEmbed({ share, onClose, onUpdated }: { share: MyShare; onClose: () => void; onUpdated?: (share: MyShare) => void }) {
   const [saving, setSaving] = useState(false);
   const form = useForm({
     initialValues: {
@@ -48,7 +49,7 @@ function EditShareEmbed({ share, modals, modalId, onUpdated }: { share: MyShare;
       });
       onUpdated?.({ ...share, ...updated });
       toast.success("Embed settings saved.");
-      modals.closeModal(modalId);
+      onClose();
     } catch (error) {
       toast.axiosError(error);
     } finally {
