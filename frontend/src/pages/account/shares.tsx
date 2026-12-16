@@ -19,6 +19,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   TbAlertTriangle,
+  TbEye,
   TbEyeOff,
   TbPlusMinus,
   TbInfoCircle,
@@ -33,6 +34,7 @@ import { FaUserLock } from "react-icons/fa";
 import { FormattedMessage } from "react-intl";
 import Meta from "../../components/Meta";
 import showShareInformationsModal from "../../components/share/showShareInformationsModal";
+import showShareContentsModal from "../../components/share/showShareContentsModal";
 import showShareLinkModal from "../../components/account/showShareLinkModal";
 import { HoverTip } from "../../components/core/HoverTip";
 import SortableHeader, { TableSort } from "../../components/core/SortIcon";
@@ -286,6 +288,23 @@ const MyShares = () => {
                     </td>
                     <td>
                       <Group position="right">
+                        <HoverTip label="View share contents">
+                          <ActionIcon
+                            color="teal"
+                            variant="light"
+                            size={25}
+                            onClick={() =>
+                              showShareContentsModal(
+                                modals,
+                                share,
+                                config.get("general.appUrl"),
+                                config.get("general.appUrl", true),
+                              )
+                            }
+                          >
+                            <TbEye />
+                          </ActionIcon>
+                        </HoverTip>
                         <Link href={`/share/${share.id}/edit`}>
                           <HoverTip label={t("account.shares.button.edit")}>
                             <ActionIcon
