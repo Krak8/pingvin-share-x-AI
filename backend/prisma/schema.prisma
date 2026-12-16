@@ -121,8 +121,6 @@ model Share {
   embedTitle       String?
   embedDescription String?
   embedImage       String?
-  embedSharedBy    String?
-  embedFooterNote  String?
   removedReason String?
 
   creatorId String?
