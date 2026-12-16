@@ -82,6 +82,8 @@ share:
   zipCompressionLevel: "9"
   #Adjust the chunk size for your uploads to balance efficiency and reliability according to your internet connection. Smaller chunks can enhance success rates for unstable connections, while larger chunks make uploads faster for stable connections.
   chunkSize: "90000000"
+  #Maximum number of chunks per file upload (S3 supports at most 10,000 parts)
+  maxUploadParts: "10000"
   #How long files are kept after a share expires or gets deleted. Only useful if the 'Allow admin access to all shares' is also enabled. Set to -1 to keep files forever.
   fileRetentionPeriod: 0 days
   #Show a preview (image, video or audio) when a share link is posted in apps like Discord or Slack. Shares with a password, view limit, one-time download or restricted recipients never show their contents.
