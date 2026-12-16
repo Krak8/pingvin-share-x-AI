@@ -18,11 +18,13 @@ const FileActions = ({
   share,
   recipientId,
   spacing,
+  previewFiles,
 }: {
   file: FileMetaData;
   share: Share;
   recipientId?: string;
   spacing?: MantineNumberSize;
+  previewFiles?: FileMetaData[];
 }) => {
   const clipboard = useClipboard();
   const modals = useModals();
@@ -62,7 +64,9 @@ const FileActions = ({
             variant="light"
             size={ICON_SIZE}
             aria-label={t("common.button.preview")}
-            onClick={() => showFilePreviewModal(share.id, file, modals)}
+            onClick={() =>
+              showFilePreviewModal(share.id, file, modals, previewFiles)
+            }
           >
             <TbEye />
           </ActionIcon>

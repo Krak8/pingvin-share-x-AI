@@ -16,6 +16,7 @@ import api from "../../services/api.service";
 import shareService from "../../services/share.service";
 import { FileMetaData } from "../../types/File.type";
 import { Share } from "../../types/share.type";
+import { sortShareFiles } from "../../utils/share.util";
 import toast from "../../utils/toast.util";
 import { HoverTip } from "../core/HoverTip";
 import { ICON_SIZE } from "../core/FileTree";
@@ -144,7 +145,14 @@ const FileList = ({
                   variant="light"
                   size={ICON_SIZE}
                   aria-label={t("common.button.preview")}
-                  onClick={() => showFilePreviewModal(share.id, file, modals)}
+                  onClick={() =>
+                    showFilePreviewModal(
+                      share.id,
+                      file,
+                      modals,
+                      sortShareFiles(files ?? [], sort),
+                    )
+                  }
                 >
                   <TbEye />
                 </ActionIcon>

@@ -20,6 +20,7 @@ import { FileMetaData } from "../../types/File.type";
 import { Share } from "../../types/share.type";
 import { getMimeType } from "../../utils/file.util";
 import { byteToHumanSizeString } from "../../utils/fileSize.util";
+import { sortShareFiles } from "../../utils/share.util";
 import FileActions from "./FileActions";
 import showFilePreviewModal from "./modals/showFilePreviewModal";
 
@@ -86,16 +87,10 @@ const FileGallery = ({
   const modals = useModals();
   const theme = useMantineTheme();
 
-  const sortedFiles = useMemo(() => {
-    const list = files ?? [];
-    if (!sort.property) return list;
-    const dir = sort.direction === "asc" ? 1 : -1;
-    return [...list].sort((a, b) =>
-      sort.property === "size"
-        ? (parseInt(a.size) - parseInt(b.size)) * dir
-        : a.name.localeCompare(b.name, undefined, { numeric: true }) * dir,
-    );
-  }, [files, sort]);
+  const sortedFiles = useMemo(
+    () => sortShareFiles(files ?? [], sort),
+    [files, sort],
+  );
 
   return (
     <Stack spacing={0}>
@@ -150,7 +145,7 @@ const FileGallery = ({
                     }}
                     onClick={() =>
                       previewable &&
-                      showFilePreviewModal(share.id, file, modals)
+                      showFilePreviewModal(share.id, file, modals, sortedFiles)
                     }
                   >
                     <FilePreviewBox shareId={share.id} file={file} />
@@ -170,6 +165,7 @@ const FileGallery = ({
                         share={share}
                         recipientId={recipientId}
                         spacing="xs"
+                        previewFiles={sortedFiles}
                       />
                     </Group>
                   </Stack>

@@ -9,19 +9,22 @@ import {
   Stack,
   Table,
   Text,
+  TextInput,
   Title,
 } from "@mantine/core";
 import { useClipboard } from "@mantine/hooks";
 import { useModals } from "@mantine/modals";
 import moment from "moment";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
+  TbAlertTriangle,
   TbEyeOff,
   TbPlusMinus,
   TbInfoCircle,
   TbLink,
   TbLock,
+  TbSearch,
   TbSquareNumber1,
   TbTrash,
   TbUsers,
@@ -32,6 +35,7 @@ import Meta from "../../components/Meta";
 import showShareInformationsModal from "../../components/share/showShareInformationsModal";
 import showShareLinkModal from "../../components/account/showShareLinkModal";
 import { HoverTip } from "../../components/core/HoverTip";
+import SortableHeader, { TableSort } from "../../components/core/SortIcon";
 import CenterLoader from "../../components/core/CenterLoader";
 import useConfig from "../../hooks/config.hook";
 import useUser from "../../hooks/user.hook";
@@ -40,6 +44,9 @@ import shareService from "../../services/share.service";
 import { MyShare } from "../../types/share.type";
 import toast from "../../utils/toast.util";
 import usePasswordGeneratorConfig from "../../hooks/usePasswordGeneratorConfig.hook";
+
+// Shares expiring within a day get a warning marker
+const EXPIRING_SOON_MS = 24 * 60 * 60 * 1000;
 
 const MyShares = () => {
   const modals = useModals();
@@ -51,10 +58,52 @@ const MyShares = () => {
   const passwordConfig = usePasswordGeneratorConfig();
 
   const [shares, setShares] = useState<MyShare[]>();
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<TableSort>({
+    property: undefined,
+    direction: "asc",
+  });
 
   useEffect(() => {
     shareService.getMyShares().then((shares) => setShares(shares));
   }, []);
+
+  const visibleShares = useMemo(() => {
+    if (!shares) return [];
+    const query = search.trim().toLowerCase();
+    const filtered = query
+      ? shares.filter(
+          (share) =>
+            share.id.toLowerCase().includes(query) ||
+            (share.name ?? "").toLowerCase().includes(query) ||
+            (share.description ?? "").toLowerCase().includes(query),
+        )
+      : shares;
+
+    if (!sort.property) return filtered;
+    const dir = sort.direction === "asc" ? 1 : -1;
+    // Shares that never expire count as "latest"
+    const expiry = (share: MyShare) =>
+      moment(share.expiration).unix() === 0
+        ? Number.MAX_SAFE_INTEGER
+        : moment(share.expiration).unix();
+    return [...filtered].sort((a, b) => {
+      switch (sort.property) {
+        case "views":
+          return (a.views - b.views) * dir;
+        case "expiration":
+          return (expiry(a) - expiry(b)) * dir;
+        case "name":
+          return (
+            (a.name ?? "").localeCompare(b.name ?? "", undefined, {
+              numeric: true,
+            }) * dir
+          );
+        default:
+          return a.id.localeCompare(b.id, undefined, { numeric: true }) * dir;
+      }
+    });
+  }, [shares, search, sort]);
 
   if (!shares) return <CenterLoader />;
 
@@ -85,27 +134,55 @@ const MyShares = () => {
         </Center>
       ) : (
         <Box sx={{ display: "block", overflowX: "auto" }}>
+          {shares.length > 1 && (
+            <TextInput
+              mb="md"
+              maw={400}
+              icon={<TbSearch size={16} />}
+              placeholder={t("account.shares.search")}
+              aria-label={t("account.shares.search")}
+              value={search}
+              onChange={(e) => setSearch(e.currentTarget.value)}
+              onKeyDown={(e) => e.key === "Escape" && setSearch("")}
+            />
+          )}
           <Table>
             <thead>
               <tr>
                 <th>
-                  <FormattedMessage id="account.shares.table.id" />
+                  <SortableHeader sort={sort} setSort={setSort} property="id">
+                    <FormattedMessage id="account.shares.table.id" />
+                  </SortableHeader>
                 </th>
                 <th>
-                  <FormattedMessage id="account.shares.table.name" />
+                  <SortableHeader sort={sort} setSort={setSort} property="name">
+                    <FormattedMessage id="account.shares.table.name" />
+                  </SortableHeader>
                 </th>
 
                 <th>
-                  <FormattedMessage id="account.shares.table.visitors" />
+                  <SortableHeader
+                    sort={sort}
+                    setSort={setSort}
+                    property="views"
+                  >
+                    <FormattedMessage id="account.shares.table.visitors" />
+                  </SortableHeader>
                 </th>
                 <th>
-                  <FormattedMessage id="account.shares.table.expiresAt" />
+                  <SortableHeader
+                    sort={sort}
+                    setSort={setSort}
+                    property="expiration"
+                  >
+                    <FormattedMessage id="account.shares.table.expiresAt" />
+                  </SortableHeader>
                 </th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
-              {shares.map((share) => {
+              {visibleShares.map((share) => {
                 return (
                   <tr key={share.id}>
                     <td>
@@ -187,7 +264,24 @@ const MyShares = () => {
                       {moment(share.expiration).unix() === 0 ? (
                         <FormattedMessage id="account.shares.table.expiry-never" />
                       ) : (
-                        moment(share.expiration).format("LLL")
+                        <Group spacing={6} noWrap>
+                          <span>{moment(share.expiration).format("LLL")}</span>
+                          {moment(share.expiration).diff(moment()) <
+                            EXPIRING_SOON_MS && (
+                            <HoverTip
+                              label={t("account.shares.table.expiring-soon")}
+                            >
+                              <span style={{ display: "inline-flex" }}>
+                                <TbAlertTriangle
+                                  color={theme.colors.orange[6]}
+                                  aria-label={t(
+                                    "account.shares.table.expiring-soon",
+                                  )}
+                                />
+                              </span>
+                            </HoverTip>
+                          )}
+                        </Group>
                       )}
                     </td>
                     <td>
@@ -300,6 +394,11 @@ const MyShares = () => {
               })}
             </tbody>
           </Table>
+          {visibleShares.length === 0 && (
+            <Text color="dimmed" align="center" py="xl">
+              <FormattedMessage id="account.shares.empty-search" />
+            </Text>
+          )}
         </Box>
       )}
     </>

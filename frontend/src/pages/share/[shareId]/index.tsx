@@ -7,15 +7,24 @@ import {
   Group,
   Stack,
   Text,
+  TextInput,
   Title,
 } from "@mantine/core";
 import { useModals } from "@mantine/modals";
 import { GetServerSidePropsContext } from "next";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import moment from "moment";
 import { FormattedMessage } from "react-intl";
-import { TbAlertCircle, TbEdit, TbPlusMinus } from "react-icons/tb";
+import {
+  TbAlertCircle,
+  TbEdit,
+  TbLink,
+  TbPlusMinus,
+  TbSearch,
+  TbX,
+} from "react-icons/tb";
 import Meta from "../../../components/Meta";
 import DownloadAllButton from "../../../components/share/DownloadAllButton";
 import FileGallery from "../../../components/share/FileGallery";
@@ -28,6 +37,7 @@ import showShareInformationsModal from "../../../components/share/showShareInfor
 import useConfig from "../../../hooks/config.hook";
 import useTranslate from "../../../hooks/useTranslate.hook";
 import useShareViewMode from "../../../hooks/useShareViewMode.hook";
+import useCopyShareLink from "../../../hooks/useCopyShareLink.hook";
 import useUser from "../../../hooks/user.hook";
 import shareService from "../../../services/share.service";
 import { MyShare, Share as ShareType } from "../../../types/share.type";
@@ -82,6 +92,19 @@ const Share = ({
   const [viewMode, toggleViewMode] = useShareViewMode(galleryEnabled);
   const t = useTranslate();
   const passwordConfig = usePasswordGeneratorConfig();
+  const copyShareLink = useCopyShareLink();
+  const [fileFilter, setFileFilter] = useState("");
+
+  // Filtering only starts to matter once a share has more than a handful of files
+  const FILTER_MIN_FILES = 5;
+  const showFilter = (share?.files?.length ?? 0) >= FILTER_MIN_FILES;
+  const normalizedFilter = fileFilter.trim().toLowerCase();
+  const filteredFiles = useMemo(() => {
+    if (!share?.files || !normalizedFilter) return share?.files;
+    return share.files.filter((file: { name: string }) =>
+      file.name.toLowerCase().includes(normalizedFilter),
+    );
+  }, [share?.files, normalizedFilter]);
 
   const isOwner = !!user && !!share && share.creator?.id === user.id;
 
@@ -261,9 +284,30 @@ const Share = ({
               />
             </Text>
           )}
+          {share && moment(share.expiration).unix() !== 0 && (
+            <Text size="xs" color="dimmed">
+              <FormattedMessage
+                id="share.expires-on"
+                values={{ date: moment(share.expiration).fromNow() }}
+              />
+            </Text>
+          )}
         </Box>
 
         <Group spacing="xs">
+          {share && (
+            <HoverTip label={t("common.button.copy-share-link")}>
+              <ActionIcon
+                variant="light"
+                color="victoria"
+                size="lg"
+                aria-label={t("common.button.copy-share-link")}
+                onClick={() => copyShareLink(share.id)}
+              >
+                <TbLink />
+              </ActionIcon>
+            </HoverTip>
+          )}
           {isOwner && (
             <HoverTip label={t("account.shares.button.edit")}>
               <Link href={`/share/${shareId}/edit`}>
@@ -308,9 +352,44 @@ const Share = ({
         </Alert>
       )}
 
-      {viewMode === "gallery" ? (
+      {showFilter && (
+        <TextInput
+          mb="md"
+          icon={<TbSearch size={16} />}
+          placeholder={t("share.filter.placeholder")}
+          aria-label={t("share.filter.placeholder")}
+          value={fileFilter}
+          onChange={(e) => setFileFilter(e.currentTarget.value)}
+          onKeyDown={(e) => e.key === "Escape" && setFileFilter("")}
+          rightSection={
+            fileFilter && (
+              <ActionIcon
+                size="sm"
+                aria-label={t("share.filter.clear")}
+                onClick={() => setFileFilter("")}
+              >
+                <TbX size={14} />
+              </ActionIcon>
+            )
+          }
+          description={
+            normalizedFilter
+              ? t("share.filter.count", {
+                  shown: filteredFiles?.length ?? 0,
+                  total: share?.files?.length ?? 0,
+                })
+              : undefined
+          }
+        />
+      )}
+
+      {normalizedFilter && filteredFiles?.length === 0 ? (
+        <Text color="dimmed" align="center" py="xl">
+          <FormattedMessage id="share.filter.empty" />
+        </Text>
+      ) : viewMode === "gallery" ? (
         <FileGallery
-          files={share?.files}
+          files={filteredFiles}
           share={share!}
           isLoading={!share}
           recipientId={recipientId}
@@ -320,7 +399,7 @@ const Share = ({
         />
       ) : (
         <FileList
-          files={share?.files}
+          files={filteredFiles}
           share={share!}
           isLoading={!share}
           recipientId={recipientId}
