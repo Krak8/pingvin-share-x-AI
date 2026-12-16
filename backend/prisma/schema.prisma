@@ -118,6 +118,11 @@ model Share {
   views         Int      @default(0)
   expiration    DateTime
   description   String?
+  embedTitle       String?
+  embedDescription String?
+  embedImage       String?
+  embedSharedBy    String?
+  embedFooterNote  String?
   removedReason String?
 
   creatorId String?
