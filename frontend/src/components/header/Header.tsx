@@ -166,6 +166,7 @@ const Header = () => {
 
   const authenticatedLinks: NavLink[] = [
     { link: "/paste", label: "Paste" },
+    { link: "/account/shares", label: "My Shares" },
     ...(user?.allowShare !== false
       ? [
           {
@@ -217,6 +218,7 @@ const Header = () => {
   const mobileRootLinks: NavLink[] = user
     ? [
         { link: "/paste", label: "Paste" },
+        { link: "/account/shares", label: "My Shares" },
         ...(user.allowShare !== false
           ? [
               {
