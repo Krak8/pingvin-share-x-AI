@@ -61,6 +61,12 @@ export class FileService {
   ) {}
   private readonly logger = new Logger(FileService.name);
 
+  /** Maximum multipart chunks allowed by the admin setting. S3 itself caps this at 10,000. */
+  getMaxUploadParts(): number {
+    const configured = this.configService.get("share.maxUploadParts");
+    return Math.min(10_000, Math.max(1, Math.floor(Number(configured) || 10_000)));
+  }
+
   // Determine which service to use based on the current config value
   // shareId is optional -> can be used to overwrite a storage provider
   private getStorageService(
