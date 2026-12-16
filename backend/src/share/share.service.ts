@@ -546,6 +546,15 @@ export class ShareService {
       throw new ForbiddenException(this.i18n.t("share.anonymousNoUpdate"));
     }
 
+    if (
+      body.security?.password &&
+      currentShare.security?.restrictToRecipients
+    ) {
+      throw new BadRequestException(
+        "Cannot set a password on a share restricted to recipients.",
+      );
+    }
+
     let expirationDate: Date | undefined;
     if (body.expiration !== undefined) {
       expirationDate = this.parseExpiration(body.expiration);
@@ -592,13 +601,14 @@ export class ShareService {
       body.security.maxViews !== undefined
         ? body.security.maxViews
         : currentSecurity?.maxViews;
+    const isRestricted = !!currentSecurity?.restrictToRecipients;
 
-    // The one-time and embed flags can't be edited, but they must survive
-    // removing the password and view limit
+    // Preserve custom security flags and upstream recipient restrictions
+    // when removing the password and view limit.
     const keepsFlags =
       currentSecurity?.oneTimeDownload || currentSecurity?.embedsDisabled;
 
-    if (!nextPassword && !nextMaxViews && !keepsFlags) {
+    if (!nextPassword && !nextMaxViews && !keepsFlags && !isRestricted) {
       if (currentSecurity) {
         await this.prisma.shareSecurity.delete({ where: { shareId } });
       }
@@ -828,15 +838,88 @@ export class ShareService {
     });
   }
 
-  async getShareToken(shareId: string, password: string) {
+  async isUserRecipient(
+    share: {
+      id: string;
+      userRecipients: { userId: string }[];
+      recipients: { email: string }[];
+    },
+    user?: User,
+  ): Promise<boolean> {
+    if (!user) return false;
+    if (!this.config.get("share.enableUserRecipients")) return false;
+
+    // Already linked as a recipient of this share.
+    const isLinked = share.userRecipients.some((r) => r.userId === user.id);
+    if (isLinked) return true;
+
+    // Otherwise, if the user's (account-verified) email matches one of the
+    // share's recipients, grant access
+    const userEmail = user.email?.toLowerCase();
+    const isEmailRecipient =
+      !!userEmail &&
+      share.recipients.some((r) => r.email.toLowerCase() === userEmail);
+    return isEmailRecipient;
+  }
+
+  async linkUserRecipient(
+    share: {
+      id: string;
+      userRecipients: { userId: string }[];
+      recipients: { email: string }[];
+    },
+    user?: User,
+  ): Promise<void> {
+    if (!user) return;
+    if (share.userRecipients.some((r) => r.userId === user.id)) return;
+    if (!(await this.isUserRecipient(share, user))) return;
+
+    await this.prisma.shareUserRecipient.upsert({
+      where: { userId_shareId: { userId: user.id, shareId: share.id } },
+      create: { userId: user.id, shareId: share.id },
+      update: {},
+    });
+  }
+
+  async getShareToken(shareId: string, password: string, user?: User) {
     const share = await this.prisma.share.findFirst({
       where: { id: shareId },
       include: {
         security: true,
+        userRecipients: { select: { userId: true } },
+        recipients: { select: { email: true } },
+        reverseShare: true,
       },
     });
 
-    if (share?.security?.password) {
+    if (!share) throw new NotFoundException(this.i18n.t("share.notFound"));
+
+    const isAdminBypass =
+      user?.isAdmin && this.config.get("security.allowAdminAccessAllShares");
+    const isCreator = !!user && share.creatorId === user.id;
+    if (!isAdminBypass && !isCreator) {
+      const isPrivateReverseShare =
+        share.reverseShare &&
+        !share.reverseShare.publicAccess &&
+        share.reverseShare.creatorId !== user?.id;
+      if (share.security?.restrictToRecipients || isPrivateReverseShare) {
+        const isRecipient = await this.isUserRecipient(share, user);
+        if (share.security?.restrictToRecipients && !isRecipient) {
+          throw new ForbiddenException(
+            this.i18n.t("share.restrictedToRecipients"),
+            "share_restricted_to_recipients",
+          );
+        }
+        if (isPrivateReverseShare && !isRecipient) {
+          throw new ForbiddenException(
+            this.i18n.t("share.privateShare"),
+            "private_share",
+          );
+        }
+      }
+    }
+
+    if (share.security?.password) {
       if (!password) {
         throw new ForbiddenException(
           this.i18n.t("file.passwordProtected"),
