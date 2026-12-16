@@ -6,6 +6,11 @@ export type Share = {
   files: any;
   creator?: User;
   description?: string;
+  embedTitle?: string | null;
+  embedDescription?: string | null;
+  embedImage?: string | null;
+  embedSharedBy?: string | null;
+  embedFooterNote?: string | null;
   expiration: Date;
   size: number;
   hasPassword: boolean;
