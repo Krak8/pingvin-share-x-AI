@@ -85,11 +85,6 @@ To use custom preview details, open the share's management actions and edit its 
 - Administrators can browse instance-wide files and remove files from local or S3-backed storage.
 - ZIP downloads include file-size information where available. Download notifications are sent after a completed transfer rather than merely when a download is started.
 
-### Other fork maintenance
-- Updated and expanded translations, including Portuguese.
-- Backend system-test assertions tolerate additive response fields instead of relying on a fixed response property count.
-- GitHub Actions workflows publish and maintain this fork's container packages and automate release-label handling.
-
 ---
 
 <div align="center">
