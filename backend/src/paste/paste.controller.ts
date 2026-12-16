@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
+import { BadRequestException, UnauthorizedException, Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
 import { Request, Response } from "express";
 import { User } from "@prisma/client";
@@ -15,6 +15,7 @@ export class PasteController {
   @UseGuards(JwtGuard)
   @Throttle({ default: { limit: 10, ttl: 60 * 1000 } })
   async create(@Body() body: unknown, @Query("title") queryTitle: string, @Query("language") queryLanguage: string, @Query("expiryDays") expiryDays: string, @Req() req: Request, @GetUser() user: User, @Res({ passthrough: true }) res: Response) {
+    if (!user) throw new UnauthorizedException();
     let content: string; let title = queryTitle; let language = queryLanguage || "text"; let customId: string | undefined;
     if (typeof body === "string") content = body;
     else if (body && typeof body === "object" && "content" in body) {
@@ -52,17 +53,18 @@ export class PasteController {
 
   @Get("mine")
   @UseGuards(JwtGuard)
-  async mine(@GetUser() user: User, @Query("search") search?: string) { return this.pasteService.list(user.id, search); }
+  async mine(@GetUser() user: User, @Query("search") search?: string) { if (!user) throw new UnauthorizedException(); return this.pasteService.list(user.id, search); }
 
   @Patch(":id")
   @UseGuards(JwtGuard)
   async update(@Param("id") id: string, @Body() body: { content?: string; title?: string | null; language?: string; expiryDays?: number }, @GetUser() user: User) {
+    if (!user) throw new UnauthorizedException();
     return this.pasteService.update(id, user.id, body);
   }
 
   @Delete(":id")
   @UseGuards(JwtGuard)
-  async remove(@Param("id") id: string, @GetUser() user: User) { return this.pasteService.remove(id, user.id); }
+  async remove(@Param("id") id: string, @GetUser() user: User) { if (!user) throw new UnauthorizedException(); return this.pasteService.remove(id, user.id); }
 
   @Get(":id")
   async get(@Param("id") id: string) { const { content, ...metadata } = await this.pasteService.get(id); return { ...metadata, content }; }
