@@ -111,6 +111,7 @@ export class AuthService {
           );
         }
       }
+      throw e;
     }
   }
 
@@ -123,11 +124,13 @@ export class AuthService {
 
     if (!this.config.get("oauth.disablePassword")) {
       const email = dto.email?.toLowerCase().trim();
-      const user = await this.prisma.user.findFirst({
-        where: {
-          OR: [{ email }, { username: dto.username }],
-        },
-      });
+      const conditions: Prisma.UserWhereInput[] = [];
+      if (email) conditions.push({ email });
+      if (dto.username) conditions.push({ username: dto.username });
+
+      const user = conditions.length
+        ? await this.prisma.user.findFirst({ where: { OR: conditions } })
+        : null;
 
       if (user?.password && (await argon.verify(user.password, dto.password))) {
         if (!user.isActivated) {
@@ -375,10 +378,17 @@ export class AuthService {
   }
 
   async signOut(accessToken: string) {
-    const { refreshTokenId } =
-      (this.jwtService.decode(accessToken) as {
-        refreshTokenId: string;
-      }) || {};
+    let refreshTokenId: string | undefined;
+    try {
+      const payload = this.jwtService.verify(accessToken, {
+        secret: this.config.get("internal.jwtSecret"),
+        // The access token is short-lived and may already have expired
+        ignoreExpiration: true,
+      }) as { refreshTokenId?: string };
+      refreshTokenId = payload.refreshTokenId;
+    } catch {
+      // Missing or invalid token: nothing to sign out
+    }
 
     if (refreshTokenId) {
       const oauthIDToken = await this.prisma.refreshToken
