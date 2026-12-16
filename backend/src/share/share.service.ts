@@ -765,8 +765,15 @@ export class ShareService {
       generic: false,
       appName,
       appUrl,
-      title: share.name || share.id,
-      description: share.description || undefined,
+      title: share.embedTitle || share.name || share.id,
+      description: share.embedDescription || share.description || undefined,
+      image: share.embedImage || undefined,
+      sharedBy:
+        share.embedSharedBy ||
+        share.creator?.displayName ||
+        share.creator?.username ||
+        undefined,
+      footerNote: share.embedFooterNote || undefined,
       fileCount: share.files.length,
       size,
       expiration: moment(share.expiration).isSame(moment(0))
@@ -1030,6 +1037,9 @@ export type EmbedInfo = {
   appUrl: string;
   title?: string;
   description?: string;
+  image?: string;
+  sharedBy?: string;
+  footerNote?: string;
   fileCount?: number;
   size?: number;
   expiration?: string;
