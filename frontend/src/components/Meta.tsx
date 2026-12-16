@@ -32,6 +32,7 @@ const Meta = ({
       : (description ?? DEFAULT_DESCRIPTION));
 
   const media = rich?.media;
+  const customPreviewImage = rich?.image;
   const shareUrl =
     embed && shareId ? `${embed.appUrl}/share/${shareId}` : undefined;
 
@@ -40,7 +41,7 @@ const Meta = ({
       <title>{metaTitle}</title>
       <meta property="og:title" content={metaTitle} />
       <meta property="og:description" content={metaDescription} />
-      <meta property="og:site_name" content={rich?.sharedBy || config.get("general.appName")} />
+      <meta property="og:site_name" content={config.get("general.appName")} />
       {rich?.sharedBy && <meta name="twitter:label1" content="Shared by" />}
       {rich?.sharedBy && <meta name="twitter:data1" content={rich.sharedBy} />}
       {rich?.footerNote && <meta name="twitter:label2" content="Note" />}
@@ -49,7 +50,15 @@ const Meta = ({
       <meta name="twitter:title" content={metaTitle} />
       <meta name="twitter:description" content={metaDescription} />
 
-      {media?.kind === "image" && (
+      {customPreviewImage && (
+        <>
+          <meta property="og:type" content="website" />
+          <meta property="og:image" content={customPreviewImage} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:image" content={customPreviewImage} />
+        </>
+      )}
+      {!customPreviewImage && media?.kind === "image" && (
         <>
           <meta property="og:type" content="website" />
           <meta property="og:image" content={media.url} />
@@ -64,7 +73,7 @@ const Meta = ({
           <meta name="twitter:image" content={media.url} />
         </>
       )}
-      {media?.kind === "video" && (
+      {!customPreviewImage && media?.kind === "video" && (
         <>
           <meta property="og:type" content="video.other" />
           <meta property="og:video" content={media.url} />
@@ -79,16 +88,18 @@ const Meta = ({
           />
         </>
       )}
-      {media?.kind === "audio" && (
+      {!customPreviewImage && media?.kind === "audio" && (
         <>
           <meta property="og:type" content="music.song" />
           <meta property="og:audio" content={media.url} />
           <meta property="og:audio:type" content={media.mimeType} />
+          <meta name="twitter:card" content="summary" />
         </>
       )}
-      {!media && <meta name="twitter:card" content="summary" />}
+      {!customPreviewImage && !media && (
+        <meta name="twitter:card" content="summary" />
+      )}
     </Head>
   );
 };
-
 export default Meta;
