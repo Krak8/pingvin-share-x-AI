@@ -66,7 +66,7 @@ const remove = async (id: string) => {
   await api.delete(`shares/${id}`);
 };
 
-const update = async (id: string, share: UpdateShare): Promise<MyShare> => {
+const updateEmbed = async (id: string, embed: { title: string | null; description: string | null; image: string | null; sharedBy: string | null; footerNote: string | null }) => {\n  if (!isValidId(id)) throw new Error("Invalid ID");\n  return (await api.patch(`shares/${id}/embed`, embed)).data;\n};\n\nconst update = async (id: string, share: UpdateShare): Promise<MyShare> => {
   if (!isValidId(id)) throw new Error("Invalid ID");
   return (await api.patch(`shares/${id}`, share)).data;
 };
