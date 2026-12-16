@@ -13,6 +13,7 @@ export default function NewPaste() {
   const [content, setContent] = useState("");
   const [title, setTitle] = useState("");
   const [language, setLanguage] = useState("text");
+  const [customId, setCustomId] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -20,8 +21,7 @@ export default function NewPaste() {
     setError("");
     setBusy(true);
     try {
-      const params = new URLSearchParams({ title, language });
-      const { data } = await axios.post(`/api/pastes?${params.toString()}`, content, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+      const { data } = await axios.post("/api/pastes", { content, title, language, ...(customId.trim() ? { id: customId.trim() } : {}) });
       await router.push(`/paste/${data.id}`);
     } catch (e: any) {
       setError(e?.response?.data?.message || "Could not create paste");
@@ -52,11 +52,12 @@ export default function NewPaste() {
           }} />
         </div>
         <TextInput label="Title (optional)" value={title} onChange={(e) => setTitle(e.currentTarget.value)} maxLength={160} />
+        <TextInput label="Custom paste URL (optional)" placeholder="Leave blank to generate one automatically" description="3–64 characters: letters, numbers, hyphens and underscores. The URL must be available." value={customId} onChange={(e) => setCustomId(e.currentTarget.value)} maxLength={64} error={customId.length > 0 && !/^[a-zA-Z0-9_-]{3,64}$/.test(customId) ? "Use 3–64 letters, numbers, hyphens or underscores." : undefined} />
         <Select label="Syntax" data={languages} value={language} onChange={(v) => setLanguage(v || "text")} searchable />
         <Textarea label="Paste content" placeholder="Paste your logs or text here…" value={content} onChange={(e) => setContent(e.currentTarget.value)} minRows={18} autosize maxRows={32} styles={{ input: { fontFamily: "monospace", fontSize: 13 } }} />
         <Group position="apart">
           <Text size="xs" color="dimmed">Maximum size: 2 MiB</Text>
-          <Button onClick={submit} loading={busy} disabled={!content.trim()}>Create paste</Button>
+          <Button onClick={submit} loading={busy} disabled={!content.trim() || (customId.length > 0 && !/^[a-zA-Z0-9_-]{3,64}$/.test(customId))}>Create paste</Button>
         </Group>
       </Stack>
     </Container>
