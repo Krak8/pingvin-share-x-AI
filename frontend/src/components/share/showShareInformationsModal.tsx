@@ -174,6 +174,36 @@ const Body = ({
       <Collapse in={showQR}>
         <QRCode link={link} />
       </Collapse>
+      {currentShare.files?.length > 0 && (
+        <>
+          <Divider />
+          <Text size="sm" weight={600}>Direct file links</Text>
+          <Text size="xs" color="dimmed">
+            Copy a direct link to an individual file. Shares containing multiple files have a separate link for each file.
+          </Text>
+          <Stack spacing="xs">
+            {currentShare.files.map((file: { id: string; name: string }) => (
+              <Stack key={file.id} spacing={4}>
+                <Text size="xs" weight={500} lineClamp={1}>{file.name}</Text>
+                <CopyTextField
+                  link={`${appUrl !== defaultAppUrl ? appUrl : window.location.origin}/api/d/${currentShare.id}/${encodeURIComponent(file.name)}`}
+                />
+              </Stack>
+            ))}
+          </Stack>
+        </>
+      )}
+      <Divider />
+      <Stack spacing={4}>
+        <Text size="sm" weight={600}>Discord / social preview</Text>
+        <Text size="sm" weight={500}>{currentShare.name || currentShare.id}</Text>
+        <Text size="xs" color="dimmed">
+          {currentShare.description || "No embed description set. Edit the share description to customize the preview text."}
+        </Text>
+        <Text size="xs" color="dimmed">
+          The preview title and description use this share's name and description. Password-protected or otherwise restricted shares show a generic preview.
+        </Text>
+      </Stack>
       <Divider />
       <Text size="sm">
         <b>
@@ -328,6 +358,9 @@ const EditShareBody = ({
   return (
     <form onSubmit={onSubmit}>
       <Stack align="stretch">
+        <Text size="xs" color="dimmed">
+          The share name and description are also used as the title and description in Discord and other link previews.
+        </Text>
         <TextInput
           variant="filled"
           label={t("account.shares.table.name")}
