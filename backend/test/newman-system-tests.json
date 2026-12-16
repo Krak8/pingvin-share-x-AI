@@ -432,7 +432,8 @@
 											"    const responseBody = pm.response.json();",
 											"    pm.expect(responseBody).to.have.property(\"id\")",
 											"    pm.expect(responseBody).to.have.property(\"expiration\")",
-											"    pm.expect(Object.keys(responseBody).length).be.equal(4)",
+											"    pm.expect(responseBody.id).to.be.a(\"string\").and.not.empty;",
+											"    pm.expect(new Date(responseBody.expiration).toString()).not.to.equal(\"Invalid Date\");",
 											"});",
 											""
 										],
@@ -626,7 +627,8 @@
 											"    const responseBody = pm.response.json();",
 											"    pm.expect(responseBody).to.have.property(\"id\")",
 											"    pm.expect(responseBody).to.have.property(\"expiration\")",
-											"    pm.expect(Object.keys(responseBody).length).be.equal(4)",
+											"    pm.expect(responseBody.id).to.be.a(\"string\").and.not.empty;",
+											"    pm.expect(new Date(responseBody.expiration).toString()).not.to.equal(\"Invalid Date\");",
 											"});",
 											""
 										],
