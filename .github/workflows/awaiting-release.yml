@@ -9,7 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: write
+      pull-requests: read
+      issues: write
     steps:
       - name: Add awaiting release label to merged PRs
         env:
@@ -18,6 +19,20 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           prs=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[] | select(.merged_at != null) | .number')
+
+          if [ -z "$prs" ]; then
+            echo "No merged pull requests found for commit $SHA."
+            exit 0
+          fi
+
+          if ! gh label list --repo "$REPO" --limit 1000 --json name --jq '.[].name' | grep -Fxq "awaiting release"; then
+            echo "Creating missing 'awaiting release' label."
+            gh label create "awaiting release" \
+              --repo "$REPO" \
+              --color "FBCA04" \
+              --description "Merged pull request awaiting release"
+          fi
+
           for pr in $prs; do
             gh pr edit "$pr" --repo "$REPO" --add-label "awaiting release"
           done
