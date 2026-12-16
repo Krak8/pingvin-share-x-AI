@@ -19,12 +19,45 @@ import { PrismaService } from "src/prisma/prisma.service";
 import { AuthService } from "./auth.service";
 import { AuthSignInTotpDTO } from "./dto/authSignInTotp.dto";
 
+const MAX_TOTP_ATTEMPTS = 5;
+
 const legacyGuardrails = createGuardrails({
   MIN_SECRET_BYTES: 10,
 });
 
 @Injectable()
 export class AuthTotpService {
+  private failedTotpAttempts = new Map<
+    string,
+    { count: number; expiresAt: number }
+  >();
+
+  private async registerFailedTotpAttempt(loginToken: string, expiresAt: Date) {
+    const now = Date.now();
+
+    if (this.failedTotpAttempts.size > 1000) {
+      for (const [key, entry] of this.failedTotpAttempts) {
+        if (entry.expiresAt < now) this.failedTotpAttempts.delete(key);
+      }
+    }
+
+    const count = (this.failedTotpAttempts.get(loginToken)?.count ?? 0) + 1;
+
+    if (count >= MAX_TOTP_ATTEMPTS) {
+      this.failedTotpAttempts.delete(loginToken);
+      await this.prisma.loginToken.update({
+        where: { token: loginToken },
+        data: { used: true },
+      });
+      return;
+    }
+
+    this.failedTotpAttempts.set(loginToken, {
+      count,
+      expiresAt: expiresAt.getTime(),
+    });
+  }
+
   constructor(
     private prisma: PrismaService,
     private configService: ConfigService,
@@ -64,8 +97,11 @@ export class AuthTotpService {
       guardrails: legacyGuardrails,
     });
     if (!verified.valid) {
+      await this.registerFailedTotpAttempt(token.token, token.expiresAt);
       throw new BadRequestException(this.i18n.t("auth.invalidCode"));
     }
+
+    this.failedTotpAttempts.delete(token.token);
 
     // Set the login token to used
     await this.prisma.loginToken.update({
