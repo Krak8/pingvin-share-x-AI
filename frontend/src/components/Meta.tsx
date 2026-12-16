@@ -44,7 +44,7 @@ const Meta = ({
       {rich?.sharedBy && <meta name="twitter:label1" content="Shared by" />}
       {rich?.sharedBy && <meta name="twitter:data1" content={rich.sharedBy} />}
       {rich?.footerNote && <meta name="twitter:label2" content="Note" />}
-      {rich?.footerNote && <meta name="twitter:data2" content={rich.footerNote} />
+      {rich?.footerNote && <meta name="twitter:data2" content={rich.footerNote} />}
       {shareUrl && <meta property="og:url" content={shareUrl} />}
       <meta name="twitter:title" content={metaTitle} />
       <meta name="twitter:description" content={metaDescription} />
