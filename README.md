@@ -32,6 +32,30 @@ curl -X POST 'https://your-domain.example/api/pastes?title=server.log&language=l
 
 The response includes the rendered paste URL and a raw-text URL. Keep tokens private; the full token cannot be retrieved after creation.
 
+Example: upload a ZIP archive as a normal file share (requires a token with the `upload` scope):
+
+```bash
+curl -H 'Authorization: Bearer pvx_YOUR_UPLOAD_TOKEN' \
+  -F 'file=@backup.zip' \
+  'https://your-domain.example/api/upload'
+```
+
+The upload endpoint creates a share and returns JSON containing the share URL and a direct file URL. To print only the share link, add `?format=text`; for a single-file share's direct download URL, use `?format=direct`:
+
+```bash
+curl -H 'Authorization: Bearer pvx_YOUR_UPLOAD_TOKEN' \
+  -F 'file=@backup.zip' \
+  'https://your-domain.example/api/upload?format=text'
+```
+
+You can also upload a file as a raw request body with PUT:
+
+```bash
+curl -H 'Authorization: Bearer pvx_YOUR_UPLOAD_TOKEN' \
+  -T backup.zip \
+  'https://your-domain.example/api/upload/backup.zip?format=text'
+```
+
 ### Paste sharing
 - Create text, code, log, and configuration pastes from the web interface or by sending text to the API.
 - Optionally choose a custom paste slug; leave it blank to have one generated automatically. Reserved and duplicate slugs are rejected.
