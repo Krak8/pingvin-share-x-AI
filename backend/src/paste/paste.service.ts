@@ -5,6 +5,8 @@ import { PrismaService } from "src/prisma/prisma.service";
 export const MAX_PASTE_BYTES = 2 * 1024 * 1024;
 const DEFAULT_EXPIRY_DAYS = 30;
 const MAX_EXPIRY_DAYS = 365;
+const PASTE_ID_REGEX = /^[a-zA-Z0-9_-]{3,64}$/;
+const RESERVED_PASTE_IDS = new Set(["manage"]);
 const LANGUAGES = new Set(["text", "log", "bash", "shell", "json", "yaml", "xml", "html", "css", "javascript", "typescript", "python", "java", "go", "rust", "sql", "nginx", "dockerfile", "ini", "diff", "markdown"]);
 
 @Injectable()
@@ -18,11 +20,21 @@ export class PasteService {
     return LANGUAGES.has((language || "text").toLowerCase()) ? language.toLowerCase() : "text";
   }
 
-  async create(content: string, title: string | undefined, language = "text", ownerId?: string, expiryDays = DEFAULT_EXPIRY_DAYS) {
+  async create(content: string, title: string | undefined, language = "text", ownerId?: string, expiryDays = DEFAULT_EXPIRY_DAYS, customId?: string) {
     const safeLanguage = this.validate(content, language);
     const days = Number(expiryDays);
     if (!Number.isInteger(days) || days < 1 || days > MAX_EXPIRY_DAYS) throw new BadRequestException(`Expiry must be between 1 and ${MAX_EXPIRY_DAYS} days`);
-    const id = randomBytes(6).toString("base64url");
+
+    let id = randomBytes(6).toString("base64url");
+    if (customId !== undefined && customId.trim() !== "") {
+      id = customId.trim();
+      if (!PASTE_ID_REGEX.test(id)) throw new BadRequestException("Custom paste URL must be 3–64 characters and contain only letters, numbers, hyphens or underscores");
+      if (RESERVED_PASTE_IDS.has(id.toLowerCase())) throw new BadRequestException("This paste URL is reserved");
+      if (await this.prisma.paste.findUnique({ where: { id }, select: { id: true } })) {
+        throw new BadRequestException("That paste URL is already in use");
+      }
+    }
+
     return this.prisma.paste.create({
       data: { id, title: title?.trim().slice(0, 160) || null, content, language: safeLanguage, expiresAt: new Date(Date.now() + days * 86400000), ownerId: ownerId || null },
       select: { id: true, title: true, language: true, createdAt: true, updatedAt: true, expiresAt: true, views: true },

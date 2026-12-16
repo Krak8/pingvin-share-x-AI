@@ -29,6 +29,7 @@ import { getUserActiveStorageUsage } from "src/utils/storageQuota.util";
 import { SHARE_DIRECTORY } from "../constants";
 import { CreateShareDTO } from "./dto/createShare.dto";
 import { UpdateShareDTO } from "./dto/updateShare.dto";
+import { UpdateShareEmbedDTO } from "./dto/updateShareEmbed.dto";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const sharp = require("sharp");
@@ -587,6 +588,24 @@ export class ShareService {
     return this.transformShare(updatedShare);
   }
 
+  async updateEmbed(shareId: string, body: UpdateShareEmbedDTO, user?: User) {
+    const share = await this.prisma.share.findUnique({ where: { id: shareId } });
+    if (!share) throw new NotFoundException(this.i18n.t("share.notFound"));
+    if (share.creatorId !== user?.id && !user?.isAdmin) {
+      throw new ForbiddenException("You are not allowed to edit this share embed.");
+    }
+    const normalize = (value: string | null | undefined) =>
+      value === undefined ? undefined : value?.trim() || null;
+    return this.prisma.share.update({
+      where: { id: shareId },
+      data: {
+        embedTitle: normalize(body.title),
+        embedDescription: normalize(body.description),
+        embedImage: normalize(body.image),
+      },
+    });
+  }
+
   private async updateSecurity(
     shareId: string,
     body: UpdateShareDTO,
@@ -716,7 +735,7 @@ export class ShareService {
 
     const share = await this.prisma.share.findUnique({
       where: { id: shareId },
-      include: { security: true, files: true, reverseShare: true },
+      include: { security: true, files: true, reverseShare: true, creator: true },
     });
 
     if (!share || share.removedReason || !share.uploadLocked) return generic;
@@ -744,8 +763,9 @@ export class ShareService {
       generic: false,
       appName,
       appUrl,
-      title: share.name || share.id,
-      description: share.description || undefined,
+      title: share.embedTitle || share.name || share.id,
+      description: share.embedDescription || share.description || undefined,
+      image: share.embedImage || undefined,
       fileCount: share.files.length,
       size,
       expiration: moment(share.expiration).isSame(moment(0))
@@ -1009,6 +1029,7 @@ export type EmbedInfo = {
   appUrl: string;
   title?: string;
   description?: string;
+  image?: string;
   fileCount?: number;
   size?: number;
   expiration?: string;

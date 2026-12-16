@@ -29,6 +29,7 @@ import QRCode from "./QRCode";
 import { useState } from "react";
 import PasswordFieldWithGenerateButton from "../field/PasswordFieldWithGenerateButton";
 import { PasswordGeneratorConfig } from "../../types/password.type";
+import showShareEmbedModal from "./showShareEmbedModal";
 
 const showShareInformationsModal = (
   modals: ModalsContextProps,
@@ -47,6 +48,7 @@ const showShareInformationsModal = (
     title: t("account.shares.modal.share-informations"),
     children: (
       <Body
+        modals={modals}
         share={share}
         maxShareSize={maxShareSize}
         appUrl={appUrl}
@@ -61,6 +63,7 @@ const showShareInformationsModal = (
 };
 
 const Body = ({
+  modals,
   share,
   maxShareSize,
   appUrl,
@@ -70,6 +73,7 @@ const Body = ({
   initiallyEditing,
   password,
 }: {
+  modals: ModalsContextProps;
   share: MyShare;
   maxShareSize: number;
   appUrl: string;
@@ -174,6 +178,25 @@ const Body = ({
       <Collapse in={showQR}>
         <QRCode link={link} />
       </Collapse>
+      {currentShare.files?.length > 0 && (
+        <>
+          <Divider />
+          <Text size="sm" weight={600}>Direct file links</Text>
+          <Text size="xs" color="dimmed">
+            Copy a direct link to an individual file. Shares containing multiple files have a separate link for each file.
+          </Text>
+          <Stack spacing="xs">
+            {currentShare.files.map((file: { id: string; name: string }) => (
+              <Stack key={file.id} spacing={4}>
+                <Text size="xs" weight={500} lineClamp={1}>{file.name}</Text>
+                <CopyTextField
+                  link={`${appUrl !== defaultAppUrl ? appUrl : window.location.origin}/api/d/${currentShare.id}/${encodeURIComponent(file.name)}`}
+                />
+              </Stack>
+            ))}
+          </Stack>
+        </>
+      )}
       <Divider />
       <Text size="sm">
         <b>
@@ -202,9 +225,10 @@ const Body = ({
           {formattedMaxShareSize}
         </Text>
       </Flex>
-      <Button variant="light" onClick={() => setIsEditing(true)}>
-        {t("common.button.edit")}
-      </Button>
+      <Group grow>
+        <Button variant="light" onClick={() => setIsEditing(true)}>Edit share</Button>
+        <Button variant="light" color="grape" onClick={() => showShareEmbedModal(modals, currentShare, (updated) => { setCurrentShare(updated); onShareUpdated?.(updated); })}>Edit embed</Button>
+      </Group>
     </Stack>
   );
 };

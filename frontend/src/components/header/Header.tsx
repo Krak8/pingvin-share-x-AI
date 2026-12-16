@@ -1,6 +1,7 @@
 import {
   Box,
   Burger,
+  Button,
   Container,
   createStyles,
   Group,
@@ -165,7 +166,6 @@ const Header = () => {
   }, [close, router.pathname]);
 
   const authenticatedLinks: NavLink[] = [
-    { link: "/paste", label: "Paste" },
     ...(user?.allowShare !== false
       ? [
           {
@@ -174,6 +174,19 @@ const Header = () => {
           },
         ]
       : []),
+    {
+      component: (
+        <Button
+          component={Link}
+          href="/paste"
+          size="sm"
+          color="grape"
+          variant="light"
+        >
+          Paste
+        </Button>
+      ),
+    },
     {
       component: <NavbarShareMenu />,
     },
@@ -216,7 +229,6 @@ const Header = () => {
 
   const mobileRootLinks: NavLink[] = user
     ? [
-        { link: "/paste", label: "Paste" },
         ...(user.allowShare !== false
           ? [
               {
@@ -225,6 +237,7 @@ const Header = () => {
               },
             ]
           : []),
+        { link: "/paste", label: "Paste" },
         {
           label: t("common.button.shares"),
         },
@@ -246,6 +259,10 @@ const Header = () => {
     {
       link: "/account/shares",
       label: t("navbar.links.shares"),
+    },
+    {
+      link: "/paste/manage",
+      label: "My Pastes",
     },
     {
       link: "/account/reverseShares",

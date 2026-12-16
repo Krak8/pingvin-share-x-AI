@@ -15,18 +15,20 @@ export class PasteController {
   @UseGuards(JwtGuard)
   @Throttle({ default: { limit: 10, ttl: 60 * 1000 } })
   async create(@Body() body: unknown, @Query("title") queryTitle: string, @Query("language") queryLanguage: string, @Query("expiryDays") expiryDays: string, @Req() req: Request, @GetUser() user: User, @Res({ passthrough: true }) res: Response) {
-    let content: string; let title = queryTitle; let language = queryLanguage || "text";
+    let content: string; let title = queryTitle; let language = queryLanguage || "text"; let customId: string | undefined;
     if (typeof body === "string") content = body;
     else if (body && typeof body === "object" && "content" in body) {
-      const data = body as { content?: unknown; title?: unknown; language?: unknown; expiryDays?: unknown };
+      const data = body as { content?: unknown; title?: unknown; language?: unknown; expiryDays?: unknown; id?: unknown };
       if (typeof data.content !== "string") throw new BadRequestException("content must be a string");
       content = data.content;
       if (typeof data.title === "string") title = data.title;
       if (typeof data.language === "string") language = data.language;
       if (typeof data.expiryDays === "number") expiryDays = String(data.expiryDays);
+      if (data.id !== undefined && data.id !== null && typeof data.id !== "string") throw new BadRequestException("id must be a string");
+      if (typeof data.id === "string") customId = data.id;
     } else throw new BadRequestException("Send text/plain or JSON containing a content field");
     if (Buffer.byteLength(content, "utf8") > MAX_PASTE_BYTES) throw new BadRequestException("Paste exceeds the 2 MiB limit");
-    const paste = await this.pasteService.create(content, title, language, user.id, expiryDays ? Number(expiryDays) : 30);
+    const paste = await this.pasteService.create(content, title, language, user.id, expiryDays ? Number(expiryDays) : 30, customId);
     res.status(201);
     const forwardedProto = req.headers["x-forwarded-proto"];
     const protocol = (typeof forwardedProto === "string" ? forwardedProto.split(",")[0] : null) || req.protocol || "https";

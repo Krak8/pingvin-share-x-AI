@@ -5,6 +5,7 @@ export type EmbedInfo = {
   appUrl: string;
   title?: string;
   description?: string;
+  image?: string;
   fileCount?: number;
   size?: number;
   expiration?: string;

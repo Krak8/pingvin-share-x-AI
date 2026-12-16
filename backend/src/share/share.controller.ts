@@ -28,6 +28,7 @@ import { ShareDTO } from "./dto/share.dto";
 import { ShareMetaDataDTO } from "./dto/shareMetaData.dto";
 import { SharePasswordDto } from "./dto/sharePassword.dto";
 import { UpdateShareDTO } from "./dto/updateShare.dto";
+import { UpdateShareEmbedDTO } from "./dto/updateShareEmbed.dto";
 import { GetShare } from "./decorator/getShare.decorator";
 import { CreateShareGuard } from "./guard/createShare.guard";
 import { ShareOwnerGuard } from "./guard/shareOwner.guard";
@@ -119,6 +120,16 @@ export class ShareController {
     return new MyShareDTO().from(
       await this.shareService.update(id, body, user, share),
     );
+  }
+
+  @Patch(":id/embed")
+  @UseGuards(IdValidation, ShareOwnerGuard)
+  async updateEmbed(
+    @Param("id") id: string,
+    @Body() body: UpdateShareEmbedDTO,
+    @GetUser() user: User,
+  ) {
+    return this.shareService.updateEmbed(id, body, user);
   }
 
   @Post(":id/complete")

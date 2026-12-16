@@ -66,6 +66,11 @@ const remove = async (id: string) => {
   await api.delete(`shares/${id}`);
 };
 
+const updateEmbed = async (id: string, embed: { title: string | null; description: string | null; image: string | null }) => {
+  if (!isValidId(id)) throw new Error("Invalid ID");
+  return (await api.patch(`shares/${id}/embed`, embed)).data;
+};
+
 const update = async (id: string, share: UpdateShare): Promise<MyShare> => {
   if (!isValidId(id)) throw new Error("Invalid ID");
   return (await api.patch(`shares/${id}`, share)).data;
@@ -420,6 +425,7 @@ export default {
   get,
   getFromOwner,
   update,
+  updateEmbed,
   remove,
   expire,
   getMetaData,
