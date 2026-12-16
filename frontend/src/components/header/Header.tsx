@@ -165,9 +165,7 @@ const Header = () => {
   }, [close, router.pathname]);
 
   const authenticatedLinks: NavLink[] = [
-    { link: "/paste", label: "Paste" },
     { link: "/paste/manage", label: "My Pastes" },
-    { link: "/account/shares", label: "My Shares" },
     ...(user?.allowShare !== false
       ? [
           {
@@ -247,6 +245,10 @@ const Header = () => {
     : unauthenticatedLinks;
 
   const mobileShareLinks: NavLink[] = [
+    {
+      link: "/paste",
+      label: "Paste",
+    },
     {
       link: "/account/shares",
       label: t("navbar.links.shares"),
