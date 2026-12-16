@@ -11,14 +11,16 @@ export default function showShareEmbedModal(
   share: MyShare,
   onUpdated?: (share: MyShare) => void,
 ) {
-  return modals.openModal({
+  const modalId = modals.openModal({
     title: "Edit link embed",
     size: "lg",
-    children: <EditShareEmbed share={share} onUpdated={onUpdated} />,
+    children: <EditShareEmbed share={share} modals={modals} modalId="" onUpdated={onUpdated} />,
   });
+  modals.updateModal({ modalId, children: <EditShareEmbed share={share} modals={modals} modalId={modalId} onUpdated={onUpdated} /> });
+  return modalId;
 }
 
-function EditShareEmbed({ share, onUpdated }: { share: MyShare; onUpdated?: (share: MyShare) => void }) {
+function EditShareEmbed({ share, modals, modalId, onUpdated }: { share: MyShare; modals: ModalsContextProps; modalId: string; onUpdated?: (share: MyShare) => void }) {
   const [saving, setSaving] = useState(false);
   const form = useForm({
     initialValues: {
@@ -46,7 +48,7 @@ function EditShareEmbed({ share, onUpdated }: { share: MyShare; onUpdated?: (sha
       });
       onUpdated?.({ ...share, ...updated });
       toast.success("Embed settings saved.");
-      modalsClose();
+      modals.closeModal(modalId);
     } catch (error) {
       toast.axiosError(error);
     } finally {
@@ -54,10 +56,7 @@ function EditShareEmbed({ share, onUpdated }: { share: MyShare; onUpdated?: (sha
     }
   });
 
-  // The modal is closed by the host after a successful save.
-  const modalsClose = () => {
-    // Closing is handled by the modal's submit lifecycle through the close button.
-  };
+
 
   return (
     <form onSubmit={submit}>
