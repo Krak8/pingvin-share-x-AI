@@ -1,5 +1,6 @@
 
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -23,6 +24,9 @@ import { FileService } from "./file.service";
 import { FileSecurityGuard } from "./guard/fileSecurity.guard";
 
 export const VALID_ID_REGEX = /^[a-zA-Z0-9-]*={0,2}$/;
+
+// S3 allows at most 10,000 parts per multipart upload
+const MAX_UPLOAD_PARTS = 10_000;
 
 export function getValidRecipientId(recipientId?: string): string | undefined {
   if (!recipientId) return undefined;
@@ -83,6 +87,16 @@ export class FileController {
     },
     @Param("shareId") shareId: string,
   ) {
+    if (
+      !Number.isInteger(body.totalChunks) ||
+      body.totalChunks < 1 ||
+      body.totalChunks > MAX_UPLOAD_PARTS
+    ) {
+      throw new BadRequestException(
+        `totalChunks must be an integer between 1 and ${MAX_UPLOAD_PARTS}`,
+      );
+    }
+
     return await this.fileService.createPreSignedUploadUrls(
       shareId,
       body.id,
@@ -104,6 +118,16 @@ export class FileController {
     },
     @Param("shareId") shareId: string,
   ) {
+    if (
+      !Array.isArray(body.parts) ||
+      body.parts.length < 1 ||
+      body.parts.length > MAX_UPLOAD_PARTS
+    ) {
+      throw new BadRequestException(
+        `parts must contain between 1 and ${MAX_UPLOAD_PARTS} entries`,
+      );
+    }
+
     return await this.fileService.completePreSignedUpload(
       shareId,
       body.id,
