@@ -1,6 +1,6 @@
 import { ActionIcon, Menu } from "@mantine/core";
 import Link from "next/link";
-import { TbArrowLoopLeft, TbClipboard, TbLink, TbMailbox } from "react-icons/tb";
+import { TbArrowLoopLeft, TbLink, TbMailbox, TbNotes } from "react-icons/tb";
 import { FormattedMessage } from "react-intl";
 import { HoverTip } from "../../components/core/HoverTip";
 import useConfig from "../../hooks/config.hook";
@@ -24,11 +24,11 @@ const NavbarShareMneu = () => {
         </ActionIcon>
       </Menu.Target>
       <Menu.Dropdown>
-        <Menu.Item component={Link} href="/paste" icon={<TbClipboard />}>
-          Paste
-        </Menu.Item>
         <Menu.Item component={Link} href="/account/shares" icon={<TbLink />}>
           <FormattedMessage id="navbar.links.shares" />
+        </Menu.Item>
+        <Menu.Item component={Link} href="/paste/manage" icon={<TbNotes />}>
+          My Pastes
         </Menu.Item>
         <Menu.Item
           component={Link}
