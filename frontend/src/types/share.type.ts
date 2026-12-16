@@ -9,8 +9,6 @@ export type Share = {
   embedTitle?: string | null;
   embedDescription?: string | null;
   embedImage?: string | null;
-  embedSharedBy?: string | null;
-  embedFooterNote?: string | null;
   expiration: Date;
   size: number;
   hasPassword: boolean;
