@@ -204,6 +204,11 @@ export const configVariables = {
       defaultValue: "90000000",
       secret: false,
     },
+    maxUploadParts: {
+      type: "number",
+      defaultValue: "10000",
+      secret: false,
+    },
     fileRetentionPeriod: {
       type: "timespan",
       defaultValue: "0 days",
