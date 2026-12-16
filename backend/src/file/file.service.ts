@@ -217,8 +217,8 @@ export class FileService {
     return storageService.get(shareId, fileId, range);
   }
 
-  async remove(shareId: string, fileId: string) {
-    await this.assertUploadUnlocked(shareId);
+  async remove(shareId: string, fileId: string, allowLocked = false) {
+    if (!allowLocked) await this.assertUploadUnlocked(shareId);
     const share = await this.prisma.share.findFirst({
       where: { id: shareId },
       select: { storageProvider: true },

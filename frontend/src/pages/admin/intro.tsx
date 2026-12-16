@@ -30,7 +30,7 @@ const Intro = () => {
             If you enjoy Pingvin Share X please ⭐️ it on{" "}
             <Anchor
               target="_blank"
-              href="https://github.com/smp46/pingvin-share-x"
+              href="https://github.com/Krak8/pingvin-share-x-AI"
             >
               GitHub
             </Anchor>{" "}

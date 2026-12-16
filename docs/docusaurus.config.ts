@@ -28,7 +28,7 @@ const config: Config = {
         docs: {
           routeBasePath: "/",
           sidebarPath: "./sidebars.ts",
-          editUrl: "https://github.com/smp46/pingvin-share-x/edit/main/docs",
+          editUrl: "https://github.com/Krak8/pingvin-share-x-AI/edit/main/docs",
           lastVersion: "current",
           versions: {
             v1: {
@@ -64,7 +64,7 @@ const config: Config = {
           position: "right",
         },
         {
-          href: "https://github.com/smp46/pingvin-share-x",
+          href: "https://github.com/Krak8/pingvin-share-x-AI",
           label: "GitHub",
           position: "right",
         },

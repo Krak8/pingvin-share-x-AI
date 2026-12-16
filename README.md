@@ -1,152 +1,93 @@
 <div align="center">
-  <img src="https://github.com/user-attachments/assets/b5bc0c1e-5641-4106-b322-a1b0f5448b0f" width="60"/>
-  
-  <h1>Pingvin Share X</h1>
-
-  <p align="center">
-
-![GitHub Release](https://img.shields.io/github/v/release/smp46/pingvin-share-x) [![Crowdin](https://badges.crowdin.net/pingvin-share-x/localized.svg)](https://crowdin.com/project/pingvin-share-x) ![Docker Pulls](https://img.shields.io/docker/pulls/smp46/pingvin-share-x) [![GitHub Sponsors](https://img.shields.io/badge/Sponsor-%40smp46-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/smp46)
-
+  <h1>Pingvin Share X — Krak8 fork</h1>
+  <p>A self-hosted file sharing platform with paste sharing, administration tools, API access and automation features.</p>
+  <p>
+    <a href="https://github.com/Krak8/pingvin-share-x-AI">GitHub repository</a> ·
+    <a href="https://github.com/Krak8/pingvin-share-x-AI/releases">Releases</a> ·
+    <a href="https://github.com/Krak8/pingvin-share-x-AI/issues">Issues</a>
   </p>
 </div>
 
-
-Pingvin Share X is a fork of [Pingvin Share](https://github.com/stonith404/pingvin-share), a self-hosted file sharing platform and an alternative for WeTransfer.
+Pingvin Share X is a community fork of [Pingvin Share](https://github.com/stonith404/pingvin-share), a self-hosted file sharing platform and an alternative to WeTransfer. This fork builds on the upstream project and adds independently maintained features and fixes.
 
 ## Features
 
-- Share files using a link
-- Unlimited file size (restricted only by disk space)
-- Set an expiration date for shares
-- Secure shares with visitor limits and passwords
-- Email recipients
-- Reverse shares
-- OIDC and LDAP authentication
-- Integration with ClamAV for security scans
-- Different file providers: local storage and S3
-- API tokens with curl upload and download, plus direct file URLs
-- Link previews for media in Discord, Slack and other chat apps
-- One-time download links
-- Webhook notifications and Prometheus metrics
+### File sharing
+- Share files using links, with expiration dates, passwords and visitor limits.
+- Reverse shares, recipient restrictions and email notifications.
+- Local storage and S3-compatible storage providers.
+- OIDC and LDAP authentication, with optional ClamAV scanning.
+- Media previews, ZIP downloads and direct file URLs.
+- API tokens with scoped permissions, curl uploads/downloads and webhooks.
+- One-time downloads, embed controls and Prometheus metrics.
 
-## Setup
+### Paste sharing
+- Create text, log, code and configuration pastes in the browser or upload text using `curl`.
+- Syntax-aware paste viewer with line numbers and a dedicated raw-text URL.
+- Personal paste management: list, search, edit, copy links and delete your pastes.
+- Configurable expiry within the supported retention limit.
+- Administrator-wide paste inventory and moderation controls.
 
-### Installation with Docker (recommended)
+### Administration
+- Manage users and shares from the administrator interface.
+- Instance-wide paste management, including editing and deletion.
+- Instance-wide file inventory and administrator file deletion across local and S3 storage.
 
-1. Download the `docker-compose.yml` file
-2. Run `docker compose up -d`
+## Quick start with Docker
 
-The website is now listening on `http://localhost:3000`.
+1. Download `docker-compose.yml` from this repository and review its environment settings.
+2. Set persistent storage paths and a strong secret key before exposing the service.
+3. Start the stack:
 
-> [!TIP]
-> Checkout [stonith404/Pocket ID](https://github.com/stonith404/pocket-id), a user-friendly OIDC provider that lets you easily log in to services like Pingvin Share X using Passkeys. Made by the original creator of Pingvin Share.
+```bash
+docker compose up -d
+```
 
-### Beta Channel (Testing)
+The default web interface listens on `http://localhost:3000`.
 
-Pingvin Share X now has a beta, this is where all (non-time sensitive) bug fixes, features and other updates will go before reaching stable.
+### Container images
 
-To use the Beta channel:
-1. Update the container image tag in your `docker-compose.yml` to `:beta`:
-   ```yaml
-   image: smp46/pingvin-share-x:beta
-   # or ghcr.io/smp46/pingvin-share-x:beta
-   ```
-2. Pull the latest beta image and recreate the container:
-   ```bash
-   docker compose pull
-   docker compose up -d
-   ```
+This fork publishes its images to GitHub Container Registry:
 
-> [!IMPORTANT]
-> If you encounter any bugs, regressions, or have any other feedback while running the beta version, please [open a GitHub Issue](https://github.com/smp46/pingvin-share-x/issues). Please ensure you specify the exact version (including the beta tag).
+```yaml
+image: ghcr.io/krak8/pingvin-share-x-ai:latest
+```
 
-### Alternative Deployments
+Use a versioned release tag for reproducible deployments. Check the [Packages page](https://github.com/Krak8/pingvin-share-x-AI/pkgs/container/pingvin-share-x-ai) for published tags.
 
-Pingvin Share X can also be deployed through other platforms. For more information, see the [documentation](https://smp46.github.io/pingvin-share-x/setup/installation#alternative-deployments).
+## Paste API examples
 
-## Documentation
+Create a paste from a text file using an API token with the `upload` scope:
 
-For more installation options and advanced configurations, please refer to the [documentation](https://smp46.github.io/pingvin-share-x/).
+```bash
+curl -X POST 'https://your-domain.example/api/pastes?title=server.log&language=log' \
+  -H 'Authorization: Bearer pvx_YOUR_UPLOAD_TOKEN' \
+  -H 'Content-Type: text/plain' \
+  --data-binary @server.log
+```
 
-## Sponsors
+The response includes a rendered paste URL and a raw-text URL. Paste size and expiration limits are enforced by the server. Do not expose API credentials in shell history or shared logs.
 
-If you find Pingvin Share X useful and would like to support its ongoing development and maintenance please consider becoming a sponsor! 
+## Documentation and support
 
-I would like to host a demo instance online for people to try out Pingvin, your sponsorship would make this possible.
+- [Releases](https://github.com/Krak8/pingvin-share-x-AI/releases)
+- [Issue tracker](https://github.com/Krak8/pingvin-share-x-AI/issues)
+- [Security policy](SECURITY.md)
 
-As a token of appreciation, sponsors can have their profile or company logo displayed right here in this section.
+For upstream Pingvin Share background, see the [original project](https://github.com/stonith404/pingvin-share).
 
-### Our Awesome Sponsors
+## AI-generated code disclosure
 
-| <a href="https://github.com/sponsors/smp46"><img src="https://github.com/images/modules/logos_page/GitHub-Mark.png" width="60px;" alt=""/><br /><sub><b>Your Name Here</b></sub></a> |
-| :---: |
+**This fork contains AI-generated code.** AI tools, including ChatGPT, have been used to assist with implementation, debugging, refactoring, documentation and tests in parts of this repository. AI-generated contributions may be substantially or entirely machine-generated; they are not represented as exclusively human-written.
 
-💖 Support the project via [GitHub Sponsors](https://github.com/sponsors/smp46)
+The maintainer remains responsible for reviewing, integrating and maintaining changes. AI assistance does not guarantee correctness, security, completeness or compatibility. Review the source, test changes in a staging environment, back up persistent data before upgrading, and report suspected defects through the [issue tracker](https://github.com/Krak8/pingvin-share-x-AI/issues). Security-sensitive changes should receive additional human review before production deployment.
+
+This disclosure applies to the fork as a whole; individual files or commits may have different levels of AI assistance.
 
 ## Contributing
 
-All contributions are welcome, including issues, feature suggestions, pull requests and *translations*.
+Contributions, bug reports and feature suggestions are welcome. Please include reproduction steps, relevant logs with secrets removed, and the exact image/release tag. If AI tools helped prepare a contribution, disclose that assistance in the pull request.
 
-### Translations
+## License
 
-This project supports 34 languages so far, an LLM is used to add most translations, 
-but you can help correct these or add more at [CrowdIn](https://crowdin.com/project/pingvin-share-x).
-
-### AI Usage Policy
-
-Anyone submitting code to this repo needs to read and comply with the project's [AI Usage Policy](https://github.com/smp46/pingvin-share-x/blob/main/AI_USAGE_POLICY.md). AI-generated code is welcome, but you need to understand it and explain it in your own words. Please respect the time of maintainers, submissions that do not comply will be closed.
-
-### Getting started
-
-If you have found a bug, have a suggestion or something else, please open an issue.
-
-### Submit a Pull Request
-
-Before you submit the pull request for review please ensure that
-
-- The pull request naming follows the [Conventional Commits specification](https://www.conventionalcommits.org):
-
-  `<type>[optional scope]: <description>`
-
-  example:
-
-  ```
-  feat(share): add password protection
-  ```
-
-  When `TYPE` can be:
-  - **feat** - is a new feature
-  - **doc** - documentation only changes
-  - **fix** - a bug fix
-  - **refactor** - code change that neither fixes a bug nor adds a feature
-
-- Your pull request has a detailed description, written by you
-- You run `npm run format` to format the code
-
-### Setup project
-
-#### Backend
-
-1. Open the `backend` folder
-2. Install the dependencies with `npm install`
-3. Push the database schema to the database by running `npx prisma db push`
-4. Seed the database with `npx prisma db seed`
-5. Start the backend with `npm run dev`
-
-#### Frontend
-
-1. Start the backend first
-2. Open the `frontend` folder
-3. Install the dependencies with `npm install`
-4. Start the frontend with `npm run dev`
-
-You're all set!
-
-#### Testing
-
-At the moment we only have system tests for the backend. To run these tests, run `npm run test:system` in the backend folder.
-
-
-## Paste sharing
-
-Upload logs and text snippets through the web interface at `/paste`, or use the API from a terminal. The rendered page includes a syntax-colored code view and a raw text endpoint. Pastes are limited to 2 MiB and expire after 30 days. See [Paste sharing documentation](docs/pastes.md) for curl examples.
+This project retains the license and applicable notices from the upstream project. See [LICENSE](LICENSE).

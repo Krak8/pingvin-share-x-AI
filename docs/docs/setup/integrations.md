@@ -21,7 +21,7 @@ Else you have to add the ClamAV container to the Pingvin Share X Docker Compose 
 ```diff
 services:
   pingvin-share-x:
-    image: smp46/pingvin-share-x
+    image: ghcr.io/krak8/pingvin-share-x-ai
     ...
 +   depends_on:
 +     clamav:

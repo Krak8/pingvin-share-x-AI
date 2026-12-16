@@ -1,5 +1,5 @@
 import {
-  Alert, Button, Container, Group, Select, Stack, Text, TextInput, Textarea, Title,
+  Alert, Anchor, Button, Container, Group, Select, Stack, Text, TextInput, Textarea, Title,
 } from "@mantine/core";
 import axios from "axios";
 import { useState } from "react";
@@ -36,6 +36,7 @@ export default function NewPaste() {
       <Stack spacing="md">
         <Title order={2}>New paste</Title>
         <Text color="dimmed">Share logs, code snippets, and plain text. Pastes expire after 30 days.</Text>
+        <Group><Anchor href="/paste/manage">Manage my pastes</Anchor></Group>
         {error && <Alert color="red">{error}</Alert>}
         <div>
           <Text size="sm" weight={500} mb={5}>Upload a text file</Text>

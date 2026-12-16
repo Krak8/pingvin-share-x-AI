@@ -1,4 +1,4 @@
-import { TbLink, TbRefresh, TbSettings, TbUsers } from "react-icons/tb";
+import { TbFileText, TbFiles, TbLink, TbRefresh, TbSettings, TbUsers } from "react-icons/tb";
 import type { IconType } from "react-icons";
 import useTranslate from "./useTranslate.hook";
 import { useEffect, useState } from "react";
@@ -30,6 +30,8 @@ const useAdminNavLinks = () => {
       icon: TbLink,
       route: "/admin/shares",
     },
+    { title: "Manage pastes", icon: TbFileText, route: "/admin/pastes" },
+    { title: "Manage files", icon: TbFiles, route: "/admin/files" },
   ]);
 
   useEffect(() => {
@@ -43,7 +45,7 @@ const useAdminNavLinks = () => {
             prev.some(
               (link) =>
                 link.route ===
-                "https://github.com/smp46/pingvin-share-x/releases/latest",
+                "https://github.com/Krak8/pingvin-share-x-AI/releases/latest",
             )
           ) {
             return prev;
@@ -53,7 +55,7 @@ const useAdminNavLinks = () => {
             {
               title: t("admin.button.update"),
               icon: TbRefresh,
-              route: "https://github.com/smp46/pingvin-share-x/releases/latest",
+              route: "https://github.com/Krak8/pingvin-share-x-AI/releases/latest",
               external: true,
             },
           ];

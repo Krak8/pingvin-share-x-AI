@@ -5,6 +5,7 @@ import { ReverseShareModule } from "src/reverseShare/reverseShare.module";
 import { ShareModule } from "src/share/share.module";
 import { DirectController } from "./direct.controller";
 import { FileController } from "./file.controller";
+import { AdminFileController } from "./admin-file.controller";
 import { FileService } from "./file.service";
 import { LocalFileService } from "./local.service";
 import { S3FileService } from "./s3.service";
@@ -16,7 +17,7 @@ import { S3FileService } from "./s3.service";
     ReverseShareModule,
     ShareModule,
   ],
-  controllers: [FileController, DirectController],
+  controllers: [FileController, DirectController, AdminFileController],
   providers: [FileService, LocalFileService, S3FileService],
   exports: [FileService],
 })

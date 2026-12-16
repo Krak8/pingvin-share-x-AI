@@ -1649,3 +1649,24 @@
 - system test github action ([a2c9755](https://github.com/stonith404/pingvin-share/commit/a2c9755756932086c63a282330f80e410137b1d9))
 - upload volume path ([7522221](https://github.com/stonith404/pingvin-share/commit/7522221ee163cb0bd6144e7b924c77065f223fb9))
 - wrong environment configuration for `ALLOW_REGISTRATION` ([759db40](https://github.com/stonith404/pingvin-share/commit/759db40ac9f42ff71a795ceec521a7f9531d71c9))
+
+## Unreleased — Krak8 fork improvements
+
+### Paste management
+- Added a personal paste-management dashboard with search, edit, delete, copy-link and expiry controls.
+- Added administrator-wide paste inventory with owner visibility, search, editing and deletion.
+- Added server-side administrator authorization for instance-wide paste operations.
+- Preserved ownership checks for regular users; users cannot modify pastes owned by other accounts.
+
+### Administrator file management
+- Added an instance-wide file inventory showing file, share, owner, size and upload date.
+- Added administrator-only file deletion through the configured storage provider, covering local and S3-backed files.
+- Added dedicated administration navigation entries for pastes and files.
+
+### Project and update links
+- Updated in-app release checks and repository links to `Krak8/pingvin-share-x-AI`.
+- Reworked the README for this fork, including deployment guidance and a dedicated AI-generated-code disclosure.
+
+### Notes
+- Existing anonymous or legacy pastes remain accessible by their existing links. They are visible to administrators; they are not automatically assigned to a user.
+- The administrator file inventory is capped at the latest 500 file records per request in this initial implementation.

@@ -121,7 +121,7 @@ const fetchLatestReleaseTag = async (): Promise<string | null> => {
   try {
     const response = (
       await axios.get(
-        "https://api.github.com/repos/smp46/pingvin-share-x/releases/latest",
+        "https://api.github.com/repos/Krak8/pingvin-share-x-AI/releases/latest",
       )
     ).data;
     const tag = response?.tag_name;

@@ -9,6 +9,7 @@ import {
   Query,
   Req,
   Res,
+  StreamableFile,
   UseGuards,
 } from "@nestjs/common";
 import { SkipThrottle, Throttle } from "@nestjs/throttler";
@@ -160,7 +161,6 @@ export class FileController {
   @Get("zip")
   @UseGuards(FileSecurityGuard)
   async getZip(
-    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
     @Param("shareId") shareId: string,
     @Query("recipient") recipientId?: string,
@@ -180,10 +180,8 @@ export class FileController {
             .catch(() => undefined)
         : undefined;
 
-    res.set({
-      "Content-Type": "application/zip",
-      "Content-Disposition": contentDisposition(`${shareId}.zip`),
-    });
+    res.set("Content-Type", "application/zip");
+    res.attachment(`${shareId}.zip`);
 
     // When the size is known, only notify if exactly that many bytes were sent.
     zipStream = trackDownload(res, zipStream, length, () =>
@@ -193,6 +191,8 @@ export class FileController {
         getValidRecipientId(recipientId),
       ),
     );
+
+    return new StreamableFile(zipStream);
   }
 
   @Throttle({
@@ -219,103 +219,6 @@ export class FileController {
       download === "true",
       getValidRecipientId(recipientId),
     );
-    const isDownload = download === "true";
-    const storageProvider = await this.fileService.getStorageProvider(shareId);
-
-    if (storageProvider === "S3") {
-      const url = await this.fileService.getPreSignedDownloadUrl(
-        shareId,
-        fileId,
-        isDownload,
-      );
-      const fileName = await this.fileService.getFileName(shareId, fileId);
-      if (isDownload) {
-        void this.fileService.notifyRecipientDownload(
-          shareId,
-          fileName,
-          getValidRecipientId(recipientId),
-        );
-      }
-      if (!isDownload) {
-        res.setHeader("Cache-Control", "no-store");
-      }
-      res.status(302).setHeader("Location", url);
-      return;
-    }
-
-    const file = await this.fileService.get(shareId, fileId, req.headers.range);
-
-    const totalSize = parseInt(file.metaData.size, 10);
-
-    if (file.isRangeNotSatisfiable) {
-      res.status(HttpStatus.REQUESTED_RANGE_NOT_SATISFIABLE);
-      res.set({
-        "Content-Range": `bytes */${totalSize}`,
-        "Accept-Ranges": "bytes",
-      });
-      return;
-    }
-
-    const mimeType =
-      mime?.lookup?.(file.metaData.name) || "application/octet-stream";
-
-    const isPassiveMedia =
-      mimeType.startsWith("video/") ||
-      mimeType.startsWith("audio/") ||
-      (mimeType.startsWith("image/") && mimeType !== "image/svg+xml") ||
-      mimeType === "text/plain";
-
-    const headers: Record<string, string | number> = {
-      "Content-Type": mimeType,
-      "Accept-Ranges": "bytes",
-      "X-Content-Type-Options": "nosniff",
-      "Content-Disposition": contentDisposition(
-        file.metaData.name,
-        isDownload ? undefined : { type: "inline" },
-      ),
-    };
-
-    if (file.range) {
-      res.status(HttpStatus.PARTIAL_CONTENT);
-      headers["Content-Range"] =
-        `bytes ${file.range.start}-${file.range.end}/${totalSize}`;
-    }
-
-    const contentLength = file.range
-      ? file.range.end - file.range.start + 1
-      : totalSize;
-    headers["Content-Length"] = contentLength;
-
-    if (!isPassiveMedia) {
-      headers["Content-Security-Policy"] = "sandbox";
-    }
-
-    if (!isDownload) {
-      headers["Cache-Control"] = "private, max-age=300";
-    }
-
-    res.set(headers);
-
-    // Only a response that carries the whole file counts as a completed
-    // download. A range request only proves that this part was sent (e.g.
-    // the tail of a resumed download), not that the earlier bytes were ever
-    // fetched, so it never notifies unless it covers the entire file.
-    const isWholeFile =
-      !file.range ||
-      (file.range.start === 0 && file.range.end >= totalSize - 1);
-    let body = file.file;
-    if (isDownload && isWholeFile) {
-      // Only notify when exactly the announced number of bytes was sent.
-      body = trackDownload(res, body, contentLength, () =>
-        this.fileService.notifyRecipientDownload(
-          shareId,
-          file.metaData.name,
-          getValidRecipientId(recipientId),
-        ),
-      );
-    }
-
-    return new StreamableFile(body);
   }
 
   @Delete(":fileId")

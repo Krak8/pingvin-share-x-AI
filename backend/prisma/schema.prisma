@@ -32,6 +32,7 @@ model User {
   reverseShares       ReverseShare[]
   shareUserRecipients ShareUserRecipient[]
   adminNoticeDismissals AdminNoticeDismissal[]
+  pastes                Paste[]
 
   totpEnabled        Boolean             @default(false)
   totpVerified       Boolean             @default(false)
@@ -231,5 +232,12 @@ model Paste {
   content   String
   language  String   @default("text")
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
   expiresAt DateTime
+  views     Int      @default(0)
+  ownerId   String?
+  owner     User?    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, createdAt])
+  @@index([expiresAt])
 }
