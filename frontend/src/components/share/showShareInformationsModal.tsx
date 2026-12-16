@@ -233,7 +233,7 @@ const Body = ({
         </Text>
       </Flex>
       <Button variant="light" onClick={() => setIsEditing(true)}>
-        {t("common.button.edit")}
+        Edit share & embed details
       </Button>
     </Stack>
   );
