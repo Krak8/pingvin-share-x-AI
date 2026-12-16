@@ -32,11 +32,6 @@ export class ShareDTO {
   @Expose()
   embedImage: string | null;
 
-  @Expose()
-  embedSharedBy: string | null;
-
-  @Expose()
-  embedFooterNote: string | null;
 
   @Expose()
   hasPassword: boolean;
