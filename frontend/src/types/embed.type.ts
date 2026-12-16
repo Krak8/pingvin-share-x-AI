@@ -6,8 +6,6 @@ export type EmbedInfo = {
   title?: string;
   description?: string;
   image?: string;
-  sharedBy?: string;
-  footerNote?: string;
   fileCount?: number;
   size?: number;
   expiration?: string;
