@@ -34,5 +34,7 @@ jobs:
           fi
 
           for pr in $prs; do
-            gh pr edit "$pr" --repo "$REPO" --add-label "awaiting release"
+            echo "Adding awaiting release label to PR #$pr."
+            gh api --method POST "repos/$REPO/issues/$pr/labels" \
+              -f "labels[]=awaiting release" >/dev/null
           done
