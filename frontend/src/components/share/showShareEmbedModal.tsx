@@ -28,8 +28,6 @@ function EditShareEmbed({ share, onClose, onUpdated }: { share: MyShare; onClose
       title: share.embedTitle || "",
       description: share.embedDescription || "",
       image: share.embedImage || "",
-      sharedBy: share.embedSharedBy || "",
-      footerNote: share.embedFooterNote || "",
     },
   });
 
@@ -44,8 +42,6 @@ function EditShareEmbed({ share, onClose, onUpdated }: { share: MyShare; onClose
         title: values.title || null,
         description: values.description || null,
         image: values.image || null,
-        sharedBy: values.sharedBy || null,
-        footerNote: values.footerNote || null,
       });
       onUpdated?.({ ...share, ...updated });
       toast.success("Embed settings saved.");
@@ -68,8 +64,6 @@ function EditShareEmbed({ share, onClose, onUpdated }: { share: MyShare; onClose
         <TextInput label="Title" placeholder={share.name || share.id} {...form.getInputProps("title")} />
         <Textarea label="Description" minRows={3} {...form.getInputProps("description")} />
         <TextInput label="Image" placeholder="https://example.com/image.jpg" description="Publicly accessible image URL" {...form.getInputProps("image")} />
-        <TextInput label="Shared By" placeholder={share.creator?.displayName || share.creator?.username || "Default sender"} {...form.getInputProps("sharedBy")} />
-        <TextInput label="Footer note" placeholder="Default footer" {...form.getInputProps("footerNote")} />
         <Group position="right">
           <Button type="submit" loading={saving}>Save embed</Button>
         </Group>
