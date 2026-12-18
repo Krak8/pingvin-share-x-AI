@@ -1,8 +1,10 @@
 import { ActionIcon, Group, MantineNumberSize } from "@mantine/core";
 import { useClipboard } from "@mantine/hooks";
 import { useModals } from "@mantine/modals";
-import { TbClipboard, TbDownload, TbEye, TbLink } from "react-icons/tb";
-import useCopyFileLink from "../../hooks/useCopyFileLink.hook";
+import { TbClipboard, TbDownload, TbEye } from "react-icons/tb";
+import useBaseUrl from "../../hooks/baseUrl.hook";
+import DirectFileLinkActions from "./DirectFileLinkActions";
+import { getMimeType } from "../../utils/file.util";
 import useTranslate from "../../hooks/useTranslate.hook";
 import api from "../../services/api.service";
 import shareService from "../../services/share.service";
@@ -29,7 +31,13 @@ const FileActions = ({
   const clipboard = useClipboard();
   const modals = useModals();
   const t = useTranslate();
-  const copyFileLink = useCopyFileLink(share, recipientId);
+  const getBaseUrl = useBaseUrl();
+  const getDirectLink = (file: FileMetaData) => {
+    const recipientQuery = recipientId
+      ? "?recipient=" + encodeURIComponent(recipientId)
+      : "";
+    return getBaseUrl() + "/api/d/" + share.id + "/" + encodeURIComponent(file.name) + recipientQuery;
+  };
 
   return (
     <Group position="right" spacing={spacing} noWrap style={{ flexShrink: 0 }}>
@@ -72,18 +80,15 @@ const FileActions = ({
           </ActionIcon>
         </HoverTip>
       )}
-      {!share.hasPassword && (
-        <HoverTip label={t("common.button.copy-link")} touch={false}>
-          <ActionIcon
-            color="victoria"
-            variant="light"
-            size={ICON_SIZE}
-            aria-label={t("common.button.copy-link")}
-            onClick={() => copyFileLink(file)}
-          >
-            <TbLink />
-          </ActionIcon>
-        </HoverTip>
+      {!share.hasPassword && !share.oneTimeDownload && (
+        <DirectFileLinkActions
+          url={getDirectLink(file)}
+          isResizableImage={
+            getMimeType(file.name).startsWith("image/") &&
+            getMimeType(file.name) !== "image/svg+xml"
+          }
+                compact
+              />
       )}
 
       <HoverTip label={t("common.button.download")} touch={false}>

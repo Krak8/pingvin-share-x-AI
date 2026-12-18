@@ -30,6 +30,8 @@ import { useState } from "react";
 import PasswordFieldWithGenerateButton from "../field/PasswordFieldWithGenerateButton";
 import { PasswordGeneratorConfig } from "../../types/password.type";
 import showShareEmbedModal from "./showShareEmbedModal";
+import DirectFileLinkActions from "./DirectFileLinkActions";
+import { getMimeType } from "../../utils/file.util";
 
 const showShareInformationsModal = (
   modals: ModalsContextProps,
@@ -189,8 +191,13 @@ const Body = ({
             {currentShare.files.map((file: { id: string; name: string }) => (
               <Stack key={file.id} spacing={4}>
                 <Text size="xs" weight={500} lineClamp={1}>{file.name}</Text>
-                <CopyTextField
-                  link={`${appUrl !== defaultAppUrl ? appUrl : window.location.origin}/api/d/${currentShare.id}/${encodeURIComponent(file.name)}`}
+                <DirectFileLinkActions
+                  url={`${appUrl !== defaultAppUrl ? appUrl : window.location.origin}/api/d/${currentShare.id}/${encodeURIComponent(file.name)}`}
+                  isResizableImage={
+                    !currentShare.security.oneTimeDownload &&
+                    getMimeType(file.name).startsWith("image/") &&
+                    getMimeType(file.name) !== "image/svg+xml"
+                  }
                 />
               </Stack>
             ))}

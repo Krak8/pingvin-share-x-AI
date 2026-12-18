@@ -1,9 +1,11 @@
 import { ActionIcon, Badge, Button, Group, Modal, Stack, Table, Text, TextInput, Tooltip } from "@mantine/core";
 import { useEffect, useMemo, useState } from "react";
-import { TbCopy, TbEdit, TbExternalLink, TbFileText, TbRefresh, TbTrash } from "react-icons/tb";
+import { TbCopy, TbEdit, TbExternalLink, TbRefresh, TbTrash } from "react-icons/tb";
 import Meta from "../../components/Meta";
 import api from "../../services/api.service";
 import toast from "../../utils/toast.util";
+import DirectFileLinkActions from "../../components/share/DirectFileLinkActions";
+import { getMimeType } from "../../utils/file.util";
 
 type ManagedFile = { id: string; name: string; size: string; createdAt: string; share: { id: string; name: string; creator?: { username: string } | null; _count: { files: number } } };
 export default function AdminFiles() {
@@ -44,7 +46,16 @@ export default function AdminFiles() {
           <td><Group spacing={4} noWrap>
             <Tooltip label="Open share"><ActionIcon component="a" href={`/s/${file.share.id}`} target="_blank"><TbExternalLink /></ActionIcon></Tooltip>
             <Tooltip label="Copy share link"><ActionIcon onClick={() => void copy(`${window.location.origin}/s/${file.share.id}`)}><TbCopy /></ActionIcon></Tooltip>
-            {file.share._count.files === 1 && <Tooltip label="Copy raw file URL"><ActionIcon onClick={() => void copy(`${window.location.origin}/api/d/${file.share.id}`)}><TbFileText /></ActionIcon></Tooltip>}
+            {file.share._count.files === 1 && (
+              <DirectFileLinkActions
+                url={`${window.location.origin}/api/d/${file.share.id}`}
+                isResizableImage={
+                  getMimeType(file.name).startsWith("image/") &&
+                  getMimeType(file.name) !== "image/svg+xml"
+                }
+                compact
+              />
+            )}
             <Tooltip label="Edit file name"><ActionIcon color="blue" onClick={() => openEdit(file)}><TbEdit /></ActionIcon></Tooltip>
             <Tooltip label="Delete file"><ActionIcon color="red" onClick={() => void remove(file)}><TbTrash /></ActionIcon></Tooltip>
           </Group></td>

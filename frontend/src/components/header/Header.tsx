@@ -1,7 +1,6 @@
 import {
   Box,
   Burger,
-  Button,
   Container,
   createStyles,
   Group,
@@ -175,17 +174,8 @@ const Header = () => {
         ]
       : []),
     {
-      component: (
-        <Button
-          component={Link}
-          href="/paste"
-          size="sm"
-          color="grape"
-          variant="light"
-        >
-          Paste
-        </Button>
-      ),
+      link: "/paste",
+      label: "Paste",
     },
     {
       component: <NavbarShareMenu />,
