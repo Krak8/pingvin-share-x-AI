@@ -1,7 +1,7 @@
 import { ActionIcon, Group, MantineNumberSize } from "@mantine/core";
 import { useClipboard } from "@mantine/hooks";
 import { useModals } from "@mantine/modals";
-import { TbClipboard, TbDownload, TbEye, TbLink } from "react-icons/tb";
+import { TbClipboard, TbDownload, TbEye } from "react-icons/tb";
 import useBaseUrl from "../../hooks/baseUrl.hook";
 import DirectFileLinkActions from "./DirectFileLinkActions";
 import { getMimeType } from "../../utils/file.util";
