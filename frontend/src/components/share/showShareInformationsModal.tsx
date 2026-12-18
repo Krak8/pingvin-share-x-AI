@@ -30,6 +30,8 @@ import { useState } from "react";
 import PasswordFieldWithGenerateButton from "../field/PasswordFieldWithGenerateButton";
 import { PasswordGeneratorConfig } from "../../types/password.type";
 import showShareEmbedModal from "./showShareEmbedModal";
+import DirectFileLinkActions from "./DirectFileLinkActions";
+import { getMimeType } from "../../utils/file.util";
 
 const showShareInformationsModal = (
   modals: ModalsContextProps,
