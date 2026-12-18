@@ -23,9 +23,11 @@ const withImageSize = (url: string, size: number) =>
 const DirectFileLinkActions = ({
   url,
   isResizableImage = false,
+  compact = false,
 }: {
   url: string;
   isResizableImage?: boolean;
+  compact?: boolean;
 }) => {
   const clipboard = useClipboard();
   const modals = useModals();
@@ -55,29 +57,53 @@ const DirectFileLinkActions = ({
 
   return (
     <Group spacing={4} noWrap>
-      <Tooltip label="Copy original direct link">
-        <ActionIcon
+      {compact ? (
+        <Tooltip label="Copy original direct link">
+          <ActionIcon
+            color="victoria"
+            variant="light"
+            aria-label="Copy original direct link"
+            onClick={() => copy(url)}
+          >
+            <TbCopy size={16} />
+          </ActionIcon>
+        </Tooltip>
+      ) : (
+        <Button
+          size="xs"
           color="victoria"
           variant="light"
-          aria-label="Copy original direct link"
+          leftIcon={<TbCopy size={14} />}
           onClick={() => copy(url)}
         >
-          <TbCopy size={16} />
-        </ActionIcon>
-      </Tooltip>
+          Copy direct link
+        </Button>
+      )}
       {isResizableImage && (
         <Menu withinPortal position="bottom-end" shadow="md">
           <Menu.Target>
-            <Tooltip label="Copy a resized image link">
+            {compact ? (
               <ActionIcon
                 color="blue"
                 variant="light"
                 aria-label="Choose image link size"
+                title="Copy a resized image link"
               >
                 <TbImage size={16} />
                 <TbChevronDown size={10} />
               </ActionIcon>
-            </Tooltip>
+            ) : (
+              <Button
+                size="xs"
+                color="blue"
+                variant="light"
+                leftIcon={<TbImage size={14} />}
+                rightIcon={<TbChevronDown size={14} />}
+                aria-label="Choose image link size"
+              >
+                Image size
+              </Button>
+            )}
           </Menu.Target>
           <Menu.Dropdown>
             <Menu.Label>Copy image link · longest side</Menu.Label>
