@@ -159,7 +159,8 @@ const FileList = ({
                 getMimeType(file.name).startsWith("image/") &&
                 getMimeType(file.name) !== "image/svg+xml"
               }
-            />
+                compact
+              />
           )}
           {!share.hasPassword && !share.oneTimeDownload && (
             <HoverTip label={t("share.file.copy-curl")} touch={false}>
