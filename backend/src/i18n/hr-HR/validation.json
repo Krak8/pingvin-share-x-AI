@@ -1,5 +1,0 @@
-{
-  "usernamePattern": "Korisničko ime može sadržavati samo slova, brojeve, točke i podvlake",
-  "idPattern": "ID može sadržavati samo slova, brojeve, podvlake i crtice",
-  "namePattern": "Ime može sadržavati samo slova, razmake, zareze, točke, apostrofe ili crtice"
-}
