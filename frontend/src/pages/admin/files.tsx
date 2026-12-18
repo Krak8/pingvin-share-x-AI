@@ -1,6 +1,6 @@
 import { ActionIcon, Badge, Button, Group, Modal, Stack, Table, Text, TextInput, Tooltip } from "@mantine/core";
 import { useEffect, useMemo, useState } from "react";
-import { TbCopy, TbEdit, TbExternalLink, TbFileText, TbRefresh, TbTrash } from "react-icons/tb";
+import { TbCopy, TbEdit, TbExternalLink, TbRefresh, TbTrash } from "react-icons/tb";
 import Meta from "../../components/Meta";
 import api from "../../services/api.service";
 import toast from "../../utils/toast.util";
