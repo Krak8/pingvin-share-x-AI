@@ -12,7 +12,7 @@ import {
 import { useClipboard } from "@mantine/hooks";
 import { useModals } from "@mantine/modals";
 import { useState } from "react";
-import { TbChevronDown, TbCopy, TbImage } from "react-icons/tb";
+import { TbChevronDown, TbCopy, TbPhoto } from "react-icons/tb";
 import toast from "../../utils/toast.util";
 
 const IMAGE_SIZES = [256, 512, 768, 1024, 1536, 2048];
@@ -89,7 +89,7 @@ const DirectFileLinkActions = ({
                 aria-label="Choose image link size"
                 title="Copy a resized image link"
               >
-                <TbImage size={16} />
+                <TbPhoto size={16} />
                 <TbChevronDown size={10} />
               </ActionIcon>
             ) : (
@@ -97,7 +97,7 @@ const DirectFileLinkActions = ({
                 size="xs"
                 color="blue"
                 variant="light"
-                leftIcon={<TbImage size={14} />}
+                leftIcon={<TbPhoto size={14} />}
                 rightIcon={<TbChevronDown size={14} />}
                 aria-label="Choose image link size"
               >
