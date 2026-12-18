@@ -3,11 +3,11 @@
 **Repository:** [Krak8/pingvin-share-x-AI](https://github.com/Krak8/pingvin-share-x-AI)  
 **Document:** Proposed product and engineering roadmap  
 **Status:** Planning baseline; not an implementation or release announcement  
-**Current released version:** v0.2.0  
-**Next planned version:** v0.3.0  
+**Current released version:** v0.3.0  
+**Next planned version:** v0.4.0  
 **Last updated:** 19 December 2026
 
-> **Versioning correction:** v0.2.0 is already released. This plan covers six future feature releases, v0.3.0 through v0.8.0. None of the planned work should be represented as implemented, tested, merged, or deployed until verified.
+> **Versioning correction:** v0.3.0 is already released. This plan covers six future feature releases, v0.4.0 through v0.9.0. None of the planned work should be represented as implemented, tested, merged, or deployed until verified.
 
 ## 1. Executive summary
 
@@ -15,13 +15,13 @@ The roadmap is deliberately split into six independently testable and deployable
 
 | Release | Focus | Main outcome | Relative scope |
 |---|---|---|---|
-| **v0.2.0** | Existing baseline | Already released; preserve current functionality | Released |
-| **v0.3.0** | Reliable uploads | Persistent resumability, retries, integrity checks, safe temporary-data cleanup | Very large |
-| **v0.4.0** | Security & governance | Audit logs, API-token lifecycle, quota enforcement and visibility | Large |
-| **v0.5.0** | Share management | Bulk actions, analytics, file replacement and version history | Large |
-| **v0.6.0** | Pastebin improvements | Expiry, visibility, access controls, revisions, safe rendering | Medium–large |
-| **v0.7.0** | Operations & administration | Backup/restore, health dashboards, job visibility, retention, maintenance mode | Very large |
-| **v0.8.0** | Integrations & identity | Nextcloud, Discord, Telegram, OIDC/SSO, Rclone workflows | Large |
+| **v0.3.0** | Existing baseline | Already released; preserve current functionality | Released |
+| **v0.4.0** | Reliable uploads | Persistent resumability, retries, integrity checks, safe temporary-data cleanup | Very large |
+| **v0.5.0** | Security & governance | Audit logs, API-token lifecycle, quota enforcement and visibility | Large |
+| **v0.6.0** | Share management | Bulk actions, analytics, file replacement and version history | Large |
+| **v0.7.0** | Pastebin improvements | Expiry, visibility, access controls, revisions, safe rendering | Medium–large |
+| **v0.8.0** | Operations & administration | Backup/restore, health dashboards, job visibility, retention, maintenance mode | Very large |
+| **v0.9.0** | Integrations & identity | Nextcloud, Discord, Telegram, OIDC/SSO, Rclone workflows | Large |
 
 **Deployment recommendation:** deploy each release independently after its acceptance tests pass. Do not combine all six into one production deployment.
 
@@ -35,11 +35,11 @@ This is a preservation checklist, not a claim that every item has been re-audite
 
 ```mermaid
 flowchart TD
-  A["v0.3.0 — Upload reliability"] --> B["v0.4.0 — Security & governance"]
-  B --> C["v0.5.0 — Share management"]
-  C --> D["v0.6.0 — Pastebin improvements"]
-  D --> E["v0.7.0 — Operations & administration"]
-  E --> F["v0.8.0 — Integrations & identity"]
+  A["v0.4.0 — Upload reliability"] --> B["v0.5.0 — Security & governance"]
+  B --> C["v0.6.0 — Share management"]
+  C --> D["v0.7.0 — Pastebin improvements"]
+  D --> E["v0.8.0 — Operations & administration"]
+  E --> F["v0.9.0 — Integrations & identity"]
   A -. "durable jobs and storage lifecycle" .-> E
   B -. "authorization and audit foundation" .-> F
 ```
@@ -48,7 +48,7 @@ Work may overlap during development, but deployment should respect dependencies 
 
 # 4. Detailed release plan
 
-## v0.3.0 — Reliable and resumable uploads
+## v0.4.0 — Reliable and resumable uploads
 
 **Priority:** Critical  
 **Objective:** uploads survive browser refreshes, temporary network loss, and recoverable server restarts without restarting from zero.
@@ -66,7 +66,7 @@ Work may overlap during development, but deployment should respect dependencies 
 | S3 multipart cleanup | Track and abort expired multipart uploads | Idempotent abort; completed objects remain untouched |
 | Admin configuration | Expose retention, cleanup cadence, retry policy and limits | Server validates bounds; existing configuration authority is respected |
 
-### Upload residue cleanup — mandatory part of v0.3.0
+### Upload residue cleanup — mandatory part of v0.4.0
 
 **Proposed default retention:** 24 hours for abandoned incomplete sessions, configurable by an administrator. Confirm the default through operational testing before release.
 
@@ -116,7 +116,7 @@ stateDiagram-v2
 
 **Required tests:** refresh and resume; network disconnect/reconnect; duplicate and out-of-order chunks; two clients resuming one session; cleanup racing with writes/finalization; worker crash/retry; S3 multipart abort; local path traversal attempts; checksum mismatch; process restart; quota reservation and release; maximum-size uploads through browser/API/curl and supported reverse proxies.
 
-## v0.4.0 — Security, auditability and governance
+## v0.5.0 — Security, auditability and governance
 
 **Objective:** make administrative and security-sensitive actions traceable and give users/admins clearer control of credentials and storage consumption.
 
@@ -132,7 +132,7 @@ stateDiagram-v2
 
 **Audit safety:** use an allowlist of metadata; never log passwords, bearer tokens, raw paste contents, webhook secrets, signed URLs, or other credentials. Define retention, pagination, and admin-only access. Audit writes must not expose private data through error messages.
 
-## v0.5.0 — Share management and lifecycle
+## v0.6.0 — Share management and lifecycle
 
 **Objective:** make large collections of shares and files easier to operate without weakening access controls.
 
@@ -148,7 +148,7 @@ stateDiagram-v2
 
 Separate analytics rollout from bulk management if query performance or privacy review requires it.
 
-## v0.6.0 — Pastebin improvements
+## v0.7.0 — Pastebin improvements
 
 **Objective:** provide richer paste workflows while ensuring paste contents remain private and safely rendered.
 
@@ -166,7 +166,7 @@ Separate analytics rollout from bulk management if query performance or privacy 
 
 **Security gate:** use a maintained sanitizer, safe URL allowlist, content-security policy where appropriate, and tests for stored/reflected XSS, IDOR, cache leakage, raw/rendered authorization parity, and burn-after-read races.
 
-## v0.7.0 — Operations and administration
+## v0.8.0 — Operations and administration
 
 **Objective:** make the service recoverable and operationally observable.
 
@@ -183,7 +183,7 @@ Separate analytics rollout from bulk management if query performance or privacy 
 
 **Recovery gate:** backup is not complete until restore is tested. Document database consistency, object-storage coverage, encryption, key management, retention, and recovery objectives.
 
-## v0.8.0 — Integrations and identity
+## v0.9.0 — Integrations and identity
 
 **Objective:** connect common tools without weakening authorization or creating unsafe automation.
 
@@ -212,12 +212,12 @@ OIDC must retain an emergency local-admin recovery path. Never auto-link account
 
 | Release | Risk | Rollout recommendation |
 |---|---|---|
-| v0.3.0 | High: data integrity and cleanup races | Feature flag; staging soak; cleanup dry-run first; gradually enable bounded cleanup |
-| v0.4.0 | High: sensitive audit data and authorization | Migrate schema; verify redaction and permissions before enabling UI |
-| v0.5.0 | Medium–high: destructive bulk operations and analytics privacy | Start with limited actions; confirm per-item authorization and audit trail |
-| v0.6.0 | High: XSS and privacy | Ship only after sanitizer, raw/rendered parity and race tests pass |
-| v0.7.0 | Very high: recovery/data loss | Prove backup and restore in staging before production |
-| v0.8.0 | High: identity and external credentials | Opt-in integrations; staged SSO with local-admin recovery |
+| v0.4.0 | High: data integrity and cleanup races | Feature flag; staging soak; cleanup dry-run first; gradually enable bounded cleanup |
+| v0.5.0 | High: sensitive audit data and authorization | Migrate schema; verify redaction and permissions before enabling UI |
+| v0.6.0 | Medium–high: destructive bulk operations and analytics privacy | Start with limited actions; confirm per-item authorization and audit trail |
+| v0.7.0 | High: XSS and privacy | Ship only after sanitizer, raw/rendered parity and race tests pass |
+| v0.8.0 | Very high: recovery/data loss | Prove backup and restore in staging before production |
+| v0.9.0 | High: identity and external credentials | Opt-in integrations; staged SSO with local-admin recovery |
 
 **Deployment stages for every release**
 1. Development behind flags/settings where practical.
@@ -285,12 +285,12 @@ A feature is not complete merely because code has been committed.
 
 ## 10. Recommended implementation order
 
-1. **v0.3.0:** upload-session persistence, resume/retry, checksums, cleanup worker and S3 multipart abort.
-2. **v0.4.0:** audit foundation, token lifecycle, quota accounting and usage UI.
-3. **v0.5.0:** share bulk actions, file replacement/version history and analytics.
-4. **v0.6.0:** paste access controls, expiry/burn, safe rendering, revisions and secret warnings.
-5. **v0.7.0:** durable job dashboard, storage health, backup/restore, maintenance mode and notifications.
-6. **v0.8.0:** integrations and OIDC/SSO.
+1. **v0.4.0:** upload-session persistence, resume/retry, checksums, cleanup worker and S3 multipart abort.
+2. **v0.5.0:** audit foundation, token lifecycle, quota accounting and usage UI.
+3. **v0.6.0:** share bulk actions, file replacement/version history and analytics.
+4. **v0.7.0:** paste access controls, expiry/burn, safe rendering, revisions and secret warnings.
+5. **v0.8.0:** durable job dashboard, storage health, backup/restore, maintenance mode and notifications.
+6. **v0.9.0:** integrations and OIDC/SSO.
 
 **Why six releases?** Upload lifecycle and cleanup are tightly coupled and should ship together. Audit/quota foundations precede richer analytics and integrations. Paste rendering/access control deserves a security-focused release. Backup/restore requires dedicated recovery testing. Integrations and SSO follow stable authorization and audit foundations.
 
@@ -311,12 +311,12 @@ Update statuses only when supported by merged code and successful CI.
 
 | Release | Implementation | Tests/CI | Staging | Production |
 |---|---|---|---|---|
-| v0.2.0 — Released baseline | Released | Historical CI | Existing release process | Released |
-| v0.3.0 — Upload reliability | Not started | Not run | Not deployed | Not deployed |
-| v0.4.0 — Governance | Not started | Not run | Not deployed | Not deployed |
-| v0.5.0 — Share management | Not started | Not run | Not deployed | Not deployed |
-| v0.6.0 — Paste enhancements | Not started | Not run | Not deployed | Not deployed |
-| v0.7.0 — Operations | Not started | Not run | Not deployed | Not deployed |
-| v0.8.0 — Integrations | Not started | Not run | Not deployed | Not deployed |
+| v0.3.0 — Released baseline | Released | Historical CI | Existing release process | Released |
+| v0.4.0 — Upload reliability | Not started | Not run | Not deployed | Not deployed |
+| v0.5.0 — Governance | Not started | Not run | Not deployed | Not deployed |
+| v0.6.0 — Share management | Not started | Not run | Not deployed | Not deployed |
+| v0.7.0 — Paste enhancements | Not started | Not run | Not deployed | Not deployed |
+| v0.8.0 — Operations | Not started | Not run | Not deployed | Not deployed |
+| v0.9.0 — Integrations | Not started | Not run | Not deployed | Not deployed |
 
-**Planning conclusion:** six upcoming feature releases (v0.3.0–v0.8.0) follow the already released v0.2.0. The abandoned-upload cleanup mechanism is part of v0.3.0, not a later housekeeping task.
+**Planning conclusion:** six upcoming feature releases (v0.4.0–v0.9.0) follow the already released v0.3.0. The abandoned-upload cleanup mechanism is part of v0.4.0, not a later housekeeping task.
