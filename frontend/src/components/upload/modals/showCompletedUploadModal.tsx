@@ -1,16 +1,7 @@
-import {
-  ActionIcon,
-  Button,
-  Collapse,
-  CopyButton,
-  Stack,
-  Text,
-  TextInput,
-} from "@mantine/core";
+import { Button, Collapse, Stack, Text } from "@mantine/core";
 import { useModals } from "@mantine/modals";
 import { ModalsContextProps } from "@mantine/modals/lib/context";
 import { useState } from "react";
-import { TbCheck, TbCopy } from "react-icons/tb";
 import moment from "moment";
 import { useRouter } from "next/router";
 import { FormattedMessage } from "react-intl";
@@ -20,6 +11,8 @@ import useTranslate, {
 import { CompletedShare } from "../../../types/share.type";
 import CopyTextField from "../CopyTextField";
 import QRCode from "../../share/QRCode";
+import DirectFileLinkActions from "../../share/DirectFileLinkActions";
+import { getMimeType } from "../../../utils/file.util";
 
 const showCompletedUploadModal = (
   modals: ModalsContextProps,
@@ -82,30 +75,19 @@ const Body = ({
         <QRCode link={link} />
       </Collapse>
       {directLink && (
-        <TextInput
-          readOnly
-          variant="filled"
-          size="xs"
-          label={t("upload.modal.completed.direct-link")}
-          value={directLink}
-          onFocus={(e) => e.currentTarget.select()}
-          rightSection={
-            window.isSecureContext ? (
-              <CopyButton value={directLink} timeout={1500}>
-                {({ copied, copy }) => (
-                  <ActionIcon
-                    size="sm"
-                    onClick={copy}
-                    color={copied ? "teal" : "gray"}
-                    aria-label={t("common.button.copy")}
-                  >
-                    {copied ? <TbCheck size={14} /> : <TbCopy size={14} />}
-                  </ActionIcon>
-                )}
-              </CopyButton>
-            ) : undefined
-          }
-        />
+        <Stack spacing={4}>
+          <Text size="xs" weight={500}>
+            {t("upload.modal.completed.direct-link")}
+          </Text>
+          <DirectFileLinkActions
+            url={directLink}
+            isResizableImage={
+              !share.security?.oneTimeDownload &&
+              getMimeType(directFileName || "").startsWith("image/") &&
+              getMimeType(directFileName || "") !== "image/svg+xml"
+            }
+          />
+        </Stack>
       )}
       {share.notifyReverseShareCreator === true && (
         <Text
