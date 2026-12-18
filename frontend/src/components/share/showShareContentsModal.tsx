@@ -1,9 +1,11 @@
 import { Button, Group, Stack, Text } from "@mantine/core";
 import { ModalsContextProps } from "@mantine/modals/lib/context";
 import { useClipboard } from "@mantine/hooks";
-import { TbCopy, TbExternalLink } from "react-icons/tb";
+import { TbExternalLink } from "react-icons/tb";
 import { MyShare } from "../../types/share.type";
 import toast from "../../utils/toast.util";
+import DirectFileLinkActions from "./DirectFileLinkActions";
+import { getMimeType } from "../../utils/file.util";
 
 const showShareContentsModal = (
   modals: ModalsContextProps,
@@ -59,14 +61,13 @@ const ShareContents = ({
                 )}
               </Stack>
               <Group spacing={6} noWrap>
-                <Button
-                  size="xs"
-                  variant="light"
-                  leftIcon={<TbCopy size={14} />}
-                  onClick={() => copy(url)}
-                >
-                  Copy direct link
-                </Button>
+                <DirectFileLinkActions
+                  url={url}
+                  isResizableImage={
+                    getMimeType(file.name).startsWith("image/") &&
+                    getMimeType(file.name) !== "image/svg+xml"
+                  }
+                />
                 <Button
                   component="a"
                   href={url}
