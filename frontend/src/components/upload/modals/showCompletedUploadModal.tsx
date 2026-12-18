@@ -82,7 +82,7 @@ const Body = ({
           <DirectFileLinkActions
             url={directLink}
             isResizableImage={
-              !share.security?.oneTimeDownload &&
+              !share.oneTimeDownload &&
               getMimeType(directFileName || "").startsWith("image/") &&
               getMimeType(directFileName || "") !== "image/svg+xml"
             }
