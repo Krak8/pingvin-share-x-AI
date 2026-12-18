@@ -6,7 +6,6 @@ import {
   TbClipboard,
   TbDownload,
   TbEye,
-  TbLink,
   TbTerminal2,
 } from "react-icons/tb";
 import { FormattedMessage } from "react-intl";
@@ -23,6 +22,8 @@ import { ICON_SIZE } from "../core/FileTree";
 import SortableHeader, { TableSort } from "../core/SortIcon";
 import FileTree from "../core/FileTree";
 import showFilePreviewModal from "./modals/showFilePreviewModal";
+import DirectFileLinkActions from "./DirectFileLinkActions";
+import { getMimeType } from "../../utils/file.util";
 
 const getFilePath = (file: FileMetaData) => file.name;
 const getFileSize = (file: FileMetaData) => parseInt(file.size);
@@ -74,13 +75,6 @@ const FileList = ({
       });
     }
   };
-
-  const copyFileLink = (file: FileMetaData) =>
-    copyOrShow(
-      getDirectLink(file),
-      t("share.modal.file-link"),
-      t("common.notify.copied-link"),
-    );
 
   const copyCurlCommand = (file: FileMetaData) =>
     copyOrShow(
@@ -159,17 +153,13 @@ const FileList = ({
               </HoverTip>
             )}
           {!share.hasPassword && !share.oneTimeDownload && (
-            <HoverTip label={t("common.button.copy-link")} touch={false}>
-              <ActionIcon
-                color="victoria"
-                variant="light"
-                size={ICON_SIZE}
-                aria-label={t("common.button.copy-link")}
-                onClick={() => copyFileLink(file)}
-              >
-                <TbLink />
-              </ActionIcon>
-            </HoverTip>
+            <DirectFileLinkActions
+              url={getDirectLink(file)}
+              isResizableImage={
+                getMimeType(file.name).startsWith("image/") &&
+                getMimeType(file.name) !== "image/svg+xml"
+              }
+            />
           )}
           {!share.hasPassword && !share.oneTimeDownload && (
             <HoverTip label={t("share.file.copy-curl")} touch={false}>
