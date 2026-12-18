@@ -282,6 +282,12 @@ export class ConfigService extends EventEmitter {
         ),
       },
       {
+        key: "share.maxUploadParts",
+        condition: (value: unknown) =>
+          typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 10_000,
+        message: "Maximum upload parts must be an integer between 1 and 10,000 (the S3 multipart limit)",
+      },
+      {
         key: "share.zipCompressionLevel",
         condition: (value: unknown) =>
           typeof value === "number" && value >= 0 && value <= 9,

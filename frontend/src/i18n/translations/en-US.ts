@@ -818,6 +818,9 @@ export default {
   "admin.config.share.chunk-size": "Chunk size",
   "admin.config.share.chunk-size.description":
     "Adjust the chunk size for your uploads to balance efficiency and reliability according to your internet connection. Smaller chunks can enhance success rates for unstable connections, while larger chunks make uploads faster for stable connections.",
+  "admin.config.share.max-upload-parts": "Maximum upload parts",
+  "admin.config.share.max-upload-parts.description":
+    "Sets the maximum number of chunks allowed for a single file upload. This limit must be between 1 and 10,000 because the S3 multipart upload protocol has a fixed maximum of 10,000 parts. The configured limit is an upper bound; uploads use only the number of chunks required by the file size and chunk size. For example, a 100 GB file uploaded in 90 MB chunks requires approximately 1,112 parts. Lower this value if your storage provider or infrastructure requires a smaller limit. This setting cannot increase the S3 protocol maximum.",
   "admin.config.share.auto-open-share-modal": "Automatically open share modal",
   "admin.config.share.auto-open-share-modal.description":
     "Automatically open the share creation modal when files are selected.",

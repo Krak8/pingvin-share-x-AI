@@ -83,6 +83,7 @@ export class UserSevice {
           );
         }
       }
+      throw e;
     }
   }
 
@@ -130,6 +131,7 @@ export class UserSevice {
           );
         }
       }
+      throw e;
     }
   }
 
@@ -206,11 +208,6 @@ export class UserSevice {
       }
     }
 
-    if (providedCredentials.email) {
-      /* if LDAP does not provides an users email address, take the user provided email address instead */
-      userEmail = providedCredentials.email;
-    }
-
     const randomId = crypto.randomUUID();
     const placeholderUsername = `ldap_user_${randomId}`;
     const placeholderEMail = `${randomId}@ldap.local`;
@@ -220,7 +217,7 @@ export class UserSevice {
         create: {
           displayName: userDisplayName ?? null,
           username: providedCredentials.username ?? placeholderUsername,
-          email: userEmail ?? placeholderEMail,
+          email: userEmail ?? (providedCredentials.email || placeholderEMail),
           password: await argon.hash(crypto.randomUUID()),
 
           isAdmin,
@@ -292,6 +289,7 @@ export class UserSevice {
           );
         }
       }
+      throw e;
     }
   }
 

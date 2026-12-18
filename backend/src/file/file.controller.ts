@@ -1,5 +1,6 @@
 
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -83,6 +84,17 @@ export class FileController {
     },
     @Param("shareId") shareId: string,
   ) {
+    const maxUploadParts = this.fileService.getMaxUploadParts();
+    if (
+      !Number.isInteger(body.totalChunks) ||
+      body.totalChunks < 1 ||
+      body.totalChunks > maxUploadParts
+    ) {
+      throw new BadRequestException(
+        `totalChunks must be an integer between 1 and ${maxUploadParts}`,
+      );
+    }
+
     return await this.fileService.createPreSignedUploadUrls(
       shareId,
       body.id,
@@ -104,6 +116,17 @@ export class FileController {
     },
     @Param("shareId") shareId: string,
   ) {
+    const maxUploadParts = this.fileService.getMaxUploadParts();
+    if (
+      !Array.isArray(body.parts) ||
+      body.parts.length < 1 ||
+      body.parts.length > maxUploadParts
+    ) {
+      throw new BadRequestException(
+        `parts must contain between 1 and ${maxUploadParts} entries`,
+      );
+    }
+
     return await this.fileService.completePreSignedUpload(
       shareId,
       body.id,

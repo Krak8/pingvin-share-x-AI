@@ -16,6 +16,28 @@ You can change the settings in the UI (`/admin/config`)
 
 You can set the configuration via a YAML file. If you choose this way, you won't be able to change the settings in the UI.
 
+### Large uploads and Cloudflare Tunnel
+
+The default configuration allows a share of up to **100 GB** and uses **90 MB chunks** for browser uploads. The chunk size is deliberately below Cloudflare's 100 MB per-request limit, leaving room for HTTP request overhead when using Cloudflare Tunnel on plans with that limit.
+
+The settings are under `share`:
+
+```yaml
+share:
+  maxSize: "100000000000"
+  chunkSize: "90000000"
+  maxUploadParts: "10000"
+```
+
+- `maxSize` is the maximum combined size of files in one share (in bytes).
+- `chunkSize` is the size of each browser upload request (in bytes).
+- `maxUploadParts` is the maximum number of chunks allowed for one file. It can be lowered in Admin → Configuration → Share, but cannot exceed S3’s fixed 10,000-part limit.
+- Keep `chunkSize` comfortably below your reverse proxy's per-request limit. For Cloudflare's 100 MB limit, use 90 MB or less.
+- The default `maxUploadParts` is 10,000. At 90 MB per part, a 100 GB file needs roughly 1,112 parts. S3 imposes an absolute maximum of 10,000 parts.
+
+You can change all three values (`maxSize`, `chunkSize`, and `maxUploadParts`) in **Admin → Configuration → Share**, unless YAML configuration is enabled. The part limit is configurable up to S3’s non-configurable 10,000-part maximum. Existing installations keep their current `maxSize` and `chunkSize`; update them in the admin UI or YAML file to enable the larger defaults.
+
+
 If you use Docker you can create a `config.yml` file based on the [`config.example.yaml`](https://github.com/smp46/pingvin-share-x/blob/main/config.example.yaml) and mount it to `/opt/app/config.yaml` in the container.
 
 If you run Pingvin Share X without Docker, you can create a `config.yml` file based on the [`config.example.yaml`](https://github.com/smp46/pingvin-share-x/blob/main/config.example.yaml) in the root directory of the project.

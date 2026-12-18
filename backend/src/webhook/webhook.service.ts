@@ -188,7 +188,11 @@ export class WebhookService {
 
     const body = JSON.stringify(
       isDiscord
-        ? { username: appName, content: text }
+        ? {
+            username: appName,
+            content: text,
+            allowed_mentions: { parse: [] },
+          }
         : isSlack
           ? { text }
           : {

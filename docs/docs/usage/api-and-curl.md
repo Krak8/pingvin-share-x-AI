@@ -35,6 +35,9 @@ export TOKEN="pvx_..."
 
 Every upload creates a share and returns its link. The same limits as in the web interface apply (share size, expiration, storage quota, virus scan, ...).
 
+> **Large files behind Cloudflare Tunnel:** The curl examples below send each file as one HTTP request. They are therefore subject to Cloudflare's per-request upload limit (100 MB on Free and Pro). For files larger than that, use the web upload interface, which splits files into chunks using `share.chunkSize`. The default 90 MB chunk size is designed to stay below that request limit. The overall share-size limit is configured separately with `share.maxSize`.
+
+
 ### Multipart upload
 
 ```bash

@@ -33,6 +33,7 @@ export class LdapService {
           this.serviceConfig.get("ldap.bindPassword"),
         );
       } catch (error) {
+        await ldapClient.unbind().catch(() => undefined);
         this.logger.warn(
           this.i18n.t("ldap.defaultUserBindFailed", {
             args: { error: String(error) },
@@ -56,9 +57,11 @@ export class LdapService {
       return null;
     }
 
-    if (!username.match(/^[a-zA-Z0-9-_.@]+$/)) {
+    if (typeof username !== "string" || !/^[a-zA-Z0-9-_.@]+$/.test(username)) {
       this.logger.verbose(
-        this.i18n.t("ldap.invalidUsernamePattern", { args: { username } }),
+        this.i18n.t("ldap.invalidUsernamePattern", {
+          args: { username: String(username) },
+        }),
       );
       return null;
     }
@@ -129,6 +132,8 @@ export class LdapService {
         }),
       );
       return null;
+    } finally {
+      await ldapClient.unbind().catch(() => undefined);
     }
   }
 }

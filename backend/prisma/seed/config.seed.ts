@@ -192,7 +192,7 @@ export const configVariables = {
     },
     maxSize: {
       type: "filesize",
-      defaultValue: "1000000000",
+      defaultValue: "100000000000",
       secret: false,
     },
     zipCompressionLevel: {
@@ -201,7 +201,12 @@ export const configVariables = {
     },
     chunkSize: {
       type: "filesize",
-      defaultValue: "10000000",
+      defaultValue: "90000000",
+      secret: false,
+    },
+    maxUploadParts: {
+      type: "number",
+      defaultValue: "10000",
       secret: false,
     },
     fileRetentionPeriod: {
