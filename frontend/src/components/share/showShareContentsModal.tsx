@@ -51,6 +51,7 @@ const ShareContents = ({
                 <DirectFileLinkActions
                   url={url}
                   isResizableImage={
+                    !share.security.oneTimeDownload &&
                     getMimeType(file.name).startsWith("image/") &&
                     getMimeType(file.name) !== "image/svg+xml"
                   }
