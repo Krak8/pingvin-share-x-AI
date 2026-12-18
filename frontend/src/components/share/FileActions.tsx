@@ -87,7 +87,8 @@ const FileActions = ({
             getMimeType(file.name).startsWith("image/") &&
             getMimeType(file.name) !== "image/svg+xml"
           }
-        />
+                compact
+              />
       )}
 
       <HoverTip label={t("common.button.download")} touch={false}>
