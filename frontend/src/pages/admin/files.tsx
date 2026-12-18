@@ -53,6 +53,7 @@ export default function AdminFiles() {
                   getMimeType(file.name).startsWith("image/") &&
                   getMimeType(file.name) !== "image/svg+xml"
                 }
+                compact
               />
             )}
             <Tooltip label="Edit file name"><ActionIcon color="blue" onClick={() => openEdit(file)}><TbEdit /></ActionIcon></Tooltip>
