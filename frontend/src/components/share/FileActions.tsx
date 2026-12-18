@@ -80,7 +80,7 @@ const FileActions = ({
           </ActionIcon>
         </HoverTip>
       )}
-      {!share.hasPassword && (
+      {!share.hasPassword && !share.oneTimeDownload && (
         <DirectFileLinkActions
           url={getDirectLink(file)}
           isResizableImage={
