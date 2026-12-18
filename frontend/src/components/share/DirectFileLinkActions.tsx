@@ -23,11 +23,9 @@ const withImageSize = (url: string, size: number) =>
 const DirectFileLinkActions = ({
   url,
   isResizableImage = false,
-  compact = false,
 }: {
   url: string;
   isResizableImage?: boolean;
-  compact?: boolean;
 }) => {
   const clipboard = useClipboard();
   const modals = useModals();
@@ -90,12 +88,18 @@ const DirectFileLinkActions = ({
             ))}
             <Menu.Divider />
             <Menu.Item
-              onClick={() =>
-                modals.openModal({
+              onClick={() => {
+                let modalId = "";
+                modalId = modals.openModal({
                   title: "Custom image size",
-                  children: <CustomImageSize onCopy={copySized} />,
-                })
-              }
+                  children: (
+                    <CustomImageSize
+                      onCopy={copySized}
+                      onClose={() => modals.closeModal(modalId)}
+                    />
+                  ),
+                });
+              }}
             >
               Custom size…
             </Menu.Item>
@@ -106,9 +110,8 @@ const DirectFileLinkActions = ({
   );
 };
 
-const CustomImageSize = ({ onCopy }: { onCopy: (size: number) => void }) => {
+const CustomImageSize = ({ onCopy, onClose }: { onCopy: (size: number) => void; onClose: () => void }) => {
   const [size, setSize] = useState<number | "">(512);
-  const modals = useModals();
   const valid = typeof size === "number" && Number.isInteger(size) && size >= 64 && size <= 2048;
 
   return (
@@ -127,7 +130,7 @@ const CustomImageSize = ({ onCopy }: { onCopy: (size: number) => void }) => {
         description="Allowed range: 64–2,048 px"
       />
       <Group position="right">
-        <Button variant="default" onClick={() => modals.closeAll()}>
+        <Button variant="default" onClick={onClose}>
           Cancel
         </Button>
         <Button
@@ -135,7 +138,7 @@ const CustomImageSize = ({ onCopy }: { onCopy: (size: number) => void }) => {
           onClick={() => {
             if (valid) {
               onCopy(size);
-              modals.closeAll();
+              onClose();
             }
           }}
         >
