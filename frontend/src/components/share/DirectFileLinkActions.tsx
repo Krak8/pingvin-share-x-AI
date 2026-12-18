@@ -127,7 +127,7 @@ const CustomImageSize = ({ onCopy }: { onCopy: (size: number) => void }) => {
         description="Allowed range: 64–2,048 px"
       />
       <Group position="right">
-        <Button variant="default" onClick={() => modals.closeModal(modals.current ?? "")}>
+        <Button variant="default" onClick={() => modals.closeAll()}>
           Cancel
         </Button>
         <Button
