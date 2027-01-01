@@ -32,7 +32,7 @@ import { getUserActiveStorageUsage } from "src/utils/storageQuota.util";
 import { File } from "./file.service";
 import { Readable } from "stream";
 import { validate as isValidUUID } from "uuid";
-import * as archiver from "archiver";
+import { ZipArchive } from "archiver";
 
 @Injectable()
 export class S3FileService {
@@ -430,7 +430,7 @@ export class S3FileService {
     const compressionLevel = this.config.get("share.zipCompressionLevel");
     const legacy = await this.usesLegacyKeys(shareId);
 
-    const archive = archiver("zip", {
+    const archive = new ZipArchive({
       zlib: { level: parseInt(compressionLevel) },
     });
 
