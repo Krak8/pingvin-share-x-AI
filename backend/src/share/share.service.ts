@@ -7,7 +7,7 @@ import {
 } from "@nestjs/common";
 import { JwtService, JwtSignOptions } from "@nestjs/jwt";
 import { Prisma, Share, User, ShareSecurity } from "@prisma/client";
-import * as archiver from "archiver";
+import { ZipArchive } from "archiver";
 import * as argon from "argon2";
 import * as crypto from "crypto";
 import * as fs from "fs";
@@ -240,7 +240,7 @@ export class ShareService {
 
     try {
       const files = await this.prisma.file.findMany({ where: { shareId } });
-      const archive = archiver("zip", {
+      const archive = new ZipArchive({
         zlib: { level: this.config.get("share.zipCompressionLevel") },
       });
 
