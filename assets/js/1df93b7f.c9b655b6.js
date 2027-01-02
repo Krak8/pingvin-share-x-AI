@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunkpingvindocs=globalThis.webpackChunkpingvindocs||[]).push([[583],{6866(n,i,o){o.r(i),o.d(i,{default:()=>c});o(6540);var s=o(6347),t=o(6025),u=o(4848);function c(){return(0,u.jsx)(s.rd,{to:(0,t.Ay)("/introduction")})}}}]);
