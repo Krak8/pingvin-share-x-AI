@@ -1,7 +1,7 @@
 import React from "react";
-import { Redirect } from "react-router-dom";
+import { Redirect } from "@docusaurus/router";
+import useBaseUrl from "@docusaurus/useBaseUrl";
 
 export default function Home() {
-  return <Redirect to="/pingvin-share-x/introduction" />;
+  return <Redirect to={useBaseUrl("/introduction")} />;
 }
-

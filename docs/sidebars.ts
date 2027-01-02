@@ -18,6 +18,16 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: "category",
+      label: "Features",
+      items: [
+        "features/fork-differences",
+        "features/pastes",
+        "features/link-previews",
+        "features/management",
+      ],
+    },
+    {
+      type: "category",
       label: "Getting Started",
       items: [
         {

@@ -8,10 +8,10 @@ const config: Config = {
     "Pingvin Share X is a self-hosted file sharing platform and an alternative for WeTransfer.",
   favicon: "img/pingvinshare.svg",
 
-  url: "https://smp46.github.io",
-  baseUrl: "/pingvin-share-x/",
-  organizationName: "smp46",
-  projectName: "pingvin-share-x",
+  url: "https://krak8.github.io",
+  baseUrl: "/pingvin-share-x-AI/",
+  organizationName: "Krak8",
+  projectName: "pingvin-share-x-AI",
 
   onBrokenLinks: "warn",
   onBrokenMarkdownLinks: "warn",
@@ -66,6 +66,11 @@ const config: Config = {
         {
           href: "https://github.com/Krak8/pingvin-share-x-AI",
           label: "GitHub",
+          position: "right",
+        },
+        {
+          href: "https://smp46.github.io/pingvin-share-x/",
+          label: "Upstream docs",
           position: "right",
         },
       ],
